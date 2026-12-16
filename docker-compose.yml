@@ -1,0 +1,26 @@
+# AI Roadmap: strona + zapis postępu. http://localhost:4180/
+name: ai-engineer-roadmap
+
+services:
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-4180}:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./ui:/srv/ui:ro
+      - ./learning:/srv/learning:ro
+    depends_on:
+      - api
+
+  api:
+    image: python:3.13-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/server.py"]
+    environment:
+      - TZ=Europe/Warsaw
+      - PROGRESS_FILE=/data/progress.json
+    volumes:
+      - ./api:/app:ro
+      - ./learning:/data

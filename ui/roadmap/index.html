@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Engineer Roadmap</title>
+<script src="/ui/theme.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --border: #dde1e8; --text: #15171c; --muted: #5b6270; --accent: #d92d3a;
+    --line: #2b78e4; --frame: #000; --ink: #000;
+    --topic: #fdff00; --sub: #ffe599; --later: #eceff3; --mile: #ffb3c8; --proj: #bae6fd; --gate: #a7efb5;
+    --done: #cbcbcb; --done-ink: #333; --learning: #dad1fd; --learning-ink: #000; --skipped: #496b69; --skipped-ink: #fff;
+    --soft: #f6f7f9; --link: #1a5fd0; --code: #eceff3;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --panel: #171a21; --border: #2a2e38; --text: #e6e8ec; --muted: #9aa1ad; --accent: #ff6161;
+    --later: #b9c0cc; --done: #3a3f4b; --done-ink: #b4bac6; --learning: #7c6fd6; --learning-ink: #fff; --skipped: #2f4746; --skipped-ink: #b9cccb;
+    --soft: #1f232c; --link: #7fb0ff; --code: #2a2e38;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", -apple-system, Roboto, sans-serif; line-height: 1.5; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--line); outline-offset: 2px; }
+  .tabbar { display: flex; gap: 4px; padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .tab { color: var(--muted); text-decoration: none; font-size: .85rem; font-weight: 600; padding: 14px 16px 12px; border-bottom: 2px solid transparent; }
+  .tab:hover { color: var(--text); } .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 28px; padding-bottom: 16px; }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; line-height: 1.25; }
+  .lead { color: var(--muted); margin: 0 0 16px; font-size: .95rem; max-width: 68ch; }
+  .btn { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: .85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--soft); }
+  .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats b { color: var(--text); }
+  .bar { flex: 1 1 140px; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #2fa83c; transition: width .3s; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--muted); margin-top: 12px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--frame); border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  .map { position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 34px 28px 40px; margin-bottom: 24px; }
+  .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .map-title { text-align: center; font-size: 1.5rem; font-weight: 700; margin: 0 0 34px; position: relative; }
+  .map-title span { background: var(--panel); padding: 4px 10px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); column-gap: 74px; align-items: center; position: relative; margin-bottom: 34px; }
+  .col { display: grid; gap: 6px; }
+  .n { position: relative; width: 100%; min-height: 46px; border: 2.5px solid var(--frame); border-radius: 5px; padding: 8px 12px; background: var(--sub); color: var(--ink); text-align: center; font-size: .95rem; line-height: 1.25; cursor: pointer; }
+  .n:hover { filter: brightness(.95); }
+  .n.hub { background: var(--topic); font-weight: 700; font-size: 1.05rem; }
+  .n.hub small { display: block; font-weight: 400; font-size: .78rem; margin-top: 2px; }
+  .n.later { background: var(--later); }
+  .n.mile { background: var(--mile); } .n.proj { background: var(--proj); } .n.gate { background: var(--gate); font-weight: 700; }
+  .n[data-st="done"] { background: var(--done); color: var(--done-ink); text-decoration: line-through; }
+  .n[data-st="learning"] { background: var(--learning); color: var(--learning-ink); text-decoration: underline; }
+  .n[data-st="skipped"] { background: var(--skipped); color: var(--skipped-ink); text-decoration: line-through; }
+  .n.has::after { content: "masz bazę"; position: absolute; top: -9px; right: 8px; background: #17692a; color: #fff; font-size: .66rem; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 8px; }
+  .mask { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #5b21b6; background: #fff; color: #5b21b6; flex: none; }
+  .mask svg { position: static; width: 18px; height: 18px; display: block; }
+  .mask.jest { background: #5b21b6; color: #fff; }
+  .n .mask { position: absolute; left: -13px; top: 50%; translate: 0 -50%; }
+  .map[data-only="gl"] .n.topic:not(.gl), .map[data-only="fw"] .n.topic:not(.fw), .map[data-only="core"] .n.topic:not(.core-t) { opacity: .25; }
+  .fire { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c2410c; background: #fff7ed; font-size: 14px; line-height: 1; flex: none; }
+  .n .fire { position: absolute; right: -13px; top: 50%; translate: 0 -50%; }
+  .legend .fire { width: 20px; height: 20px; font-size: 11px; margin-right: 6px; vertical-align: -4px; } .legend .fire::before { display: none; }
+  .fwbox { border-left: 5px solid #ea580c; margin-top: 12px; } .fwbox h3 { margin: 0 0 8px; display: flex; gap: 8px; align-items: center; } .fwbox p:last-child { margin: 0; }
+  .n.hub.work { background: #fdba74; }
+  .glbox { border-left: 5px solid #7c3aed; } .glbox h3 { margin: 0 0 8px; display: flex; gap: 8px; align-items: center; } .glbox p:last-child { margin: 0; }
+  .core { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #16a34a; border: 2px solid #14532d; vertical-align: -2px; margin-right: 6px; }
+  .legend .core { width: 14px; height: 14px; } .legend .core::before { display: none; }
+  .legend .mask { width: 20px; height: 20px; margin-right: 6px; vertical-align: -5px; } .legend .mask svg { width: 14px; height: 14px; } .legend .mask::before { display: none; } .legend .lm::before { display: none; }
+  .btn[aria-pressed="true"] { border-color: #7c3aed; box-shadow: inset 0 0 0 1px #7c3aed; }
+  .n.les::before { content: "lekcja"; position: absolute; top: -9px; left: 16px; background: #1d4ed8; color: #fff; font-size: .66rem; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 8px; }
+  .go { display: inline-block; background: #1d4ed8; color: #fff; border-radius: 6px; padding: 9px 16px; font-weight: 600; text-decoration: none; margin-bottom: 14px; } .go:hover { background: #1e40af; }
+  .spine { display: grid; gap: 22px; width: 290px; margin: 0 auto 40px; position: relative; }
+  .skip { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; margin-bottom: 60px; }
+  .skip h2 { font-size: 1.05rem; margin: 0 0 6px; } .skip ul { margin: 0; padding-left: 20px; }
+  .scrim { position: fixed; inset: 0; background: #0007; z-index: 40; } .scrim[hidden] { display: none; }
+  aside { position: fixed; inset: 0 0 0 auto; width: min(560px, 100%); background: var(--panel); z-index: 50; overflow-y: auto; padding: 20px 26px 40px; box-shadow: -8px 0 30px #0005; visibility: hidden; transform: translateX(100%); transition: transform .2s, visibility .2s; }
+  aside.open { visibility: visible; transform: none; }
+  .st { display: flex; flex-wrap: wrap; gap: 8px; } .st .x { margin-left: auto; }
+  .st [aria-pressed="true"][data-s="learning"] { background: var(--learning); color: var(--learning-ink); }
+  .st [aria-pressed="true"][data-s="done"] { background: #17692a; color: #fff; }
+  .st [aria-pressed="true"][data-s="skipped"] { background: var(--skipped); color: var(--skipped-ink); }
+  aside h2 { font-size: 1.5rem; line-height: 1.2; margin: 24px 0 4px; } aside h3 { font-size: 1rem; margin: 22px 0 6px; }
+  aside p { margin: 0 0 10px; } aside ul { margin: 0; padding-left: 20px; } aside li { margin: 5px 0; }
+  .where { color: var(--muted); font-size: .88rem; }
+  .box { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  a { color: var(--link); } code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .msg { font-size: .85rem; color: var(--muted); }
+  @media (max-width: 760px) {
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .map { padding: 24px 16px; } .map > svg { display: none; }
+    .stage { grid-template-columns: minmax(0, 1fr); row-gap: 10px; } .stage .hub { order: -1; } .spine { width: 100%; }
+    aside { padding: 18px 16px 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<nav class="tabbar">
+  <a class="tab active" href="/ui/roadmap/">AI Roadmap</a>
+</nav>
+<header>
+  <div class="top">
+    <div>
+      <h1>AI Engineer full-stack: roadmapa</h1>
+      <p class="lead">Od frontendu (Vue) do roli AI Engineera. Idź od góry. Kliknij kafelek, żeby zobaczyć, po co jest, czego się nauczyć i kiedy uznać go za gotowy. Postęp zapisuje się w <code>learning/progress.json</code>.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <span><b id="pct">0%</b> ukończone</span><div class="bar"><i id="fill"></i></div>
+    <span><b id="nd">0</b> zrobione</span><span><b id="nl">0</b> w trakcie</span><span><b id="ns">0</b> pominięte</span><span>z <b id="nt">0</b> tematów</span><span><i class="core" aria-hidden="true"></i><b id="nc">0</b> do pierwszego CV</span>
+  </div>
+  <div class="tools">
+    <button class="btn" id="next" type="button">Następny temat</button>
+    <button class="btn" id="onlycore" type="button" aria-pressed="false" data-only="core">Wyróżnij najważniejsze</button>
+    <button class="btn" id="only" type="button" aria-pressed="false" data-only="gl">Wyróżnij GearLoot</button>
+    <span class="msg" id="msg" role="status"></span>
+  </div>
+  <div class="legend">
+    <span style="--c:var(--sub)">temat</span><span style="--c:var(--later)">etap „Produkcja”</span><span style="--c:var(--proj)">projekt</span><span style="--c:var(--mile)">próbna rozmowa</span><span style="--c:var(--gate)">wysyłka CV</span>
+    <span class="lm" id="lg-core"></span><span class="lm" id="lg-do"></span><span class="lm" id="lg-jest"></span>
+  </div>
+</header>
+<main>
+  <div class="map" id="map"></div>
+  <section class="skip"><h2>Na razie pomiń</h2><ul id="skip"></ul></section>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside id="dr" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="st" id="st">
+    <button class="btn" data-s="learning" type="button">Uczę się</button><button class="btn" data-s="done" type="button">Zrobione</button><button class="btn" data-s="skipped" type="button">Pomiń</button><button class="btn" data-s="" type="button">Resetuj</button>
+    <button class="btn x" id="x" type="button" aria-label="Zamknij">✕</button>
+  </div>
+  <h2 id="dt"></h2><div id="db"></div>
+</aside>
+<script>
+(async () => {
+const $ = (i) => document.getElementById(i), API = '/api/roadmap/ai/progress'
+const say = (t) => { $('msg').textContent = t }
+const getJson = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
+let R, prog = {}
+try { R = await getJson('data.json') } catch { $('map').textContent = 'Nie udało się wczytać roadmapy. Odśwież stronę.'; return }
+const lessons = new Set(((await fetch('learning/lessons/', { cache: 'no-cache', headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : [])).catch(() => [])) || []).map((x) => x.name.replace(/\.md$/, '')))
+try { prog = Object.fromEntries(Object.entries((await getJson(API)).nodes).map(([k, v]) => [k, v.status])) } catch { say('Brak połączenia z zapisem postępu. Zmiany nie zostaną zapisane.') }
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>')
+const ul = (a) => '<ul>' + a.map((x) => '<li>' + md(x) + '</li>').join('') + '</ul>'
+// maska: znak marki z GearLootLogo.vue (Lucide venetian-mask, ISC)
+const mask = (s) => '<span class="mask ' + s + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.6 10.7c-1.8 0-3 .7-3.6 2.5"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M5.4 10.7c1.8 0 3 .7 3.6 2.5"/></svg></span>'
+const GL = { jest: 'już działa w GearLoot', 'do-wdrozenia': 'do wdrożenia w GearLoot' }
+const items = new Map(), els = new Map(), order = []
+
+const tile = (id, cls, html) => {
+  const b = document.createElement('button')
+  b.type = 'button'; b.className = 'n ' + cls; b.innerHTML = html; b.onclick = () => open(id)
+  if (!cls.includes('hub')) { b.oncontextmenu = (e) => { e.preventDefault(); set(id, prog[id] === 'done' ? '' : 'done') }; els.set(id, b) }
+  return b
+}
+const div = (cls) => Object.assign(document.createElement('div'), { className: cls })
+const map = $('map')
+map.innerHTML = '<svg aria-hidden="true"></svg><p class="map-title"><span>' + R.title + '</span></p>'
+let no = 0
+R.stages.forEach((s) => {
+  const i = s.icon || no++, name = s.icon ? s.icon + ' ' + s.label : 'Etap ' + i + ': ' + s.label
+  items.set(s.id, { kind: 'stage', label: name, s })
+  const row = div('stage'), L = div('col'), Rr = div('col'), half = Math.ceil(s.topics.length / 2)
+  s.topics.forEach((t, k) => {
+    items.set(t.id, { kind: 'topic', label: t.label, t, s, name }); order.push(t.id)
+    ;(k < half ? L : Rr).append(tile(t.id, 'topic' + (s.later ? ' later' : '') + (t.have ? ' has' : '') + (t.gearloot ? ' gl' : '') + (t.core ? ' core-t' : '') + (lessons.has(t.id) ? ' les' : ''), (t.gearloot ? mask(t.gearloot.status) : '') + (t.core ? '<i class="core" aria-hidden="true"></i>' : '') + esc(t.label)))
+  })
+  row.append(L, tile(s.id, 'hub' + (s.icon ? ' work' : ''), (s.icon ? s.icon + ' ' : i + '. ') + esc(s.label) + '<small>' + esc(s.sub) + '</small>'), Rr); map.append(row)
+  const sp = div('spine')
+  if (s.project) { items.set(s.project.id, { kind: 'project', label: s.project.label, p: s.project }); sp.append(tile(s.project.id, 'proj', esc(s.project.label))) }
+  if (s.milestone) { const m = s.milestone; items.set(m.id, { kind: 'mile', label: m.title + ': ' + m.sub, m }); sp.append(tile(m.id, 'mile', esc(m.title + ': ' + m.sub))) }
+  if (s.gate) { items.set(s.gate.id, { kind: 'gate', label: s.gate.label, g: s.gate }); sp.append(tile(s.gate.id, 'gate', '📮 ' + esc(s.gate.label))) }
+  if (sp.children.length) map.append(sp)
+})
+for (const [id, st] of [['lg-do', 'do-wdrozenia'], ['lg-jest', 'jest']]) $(id).innerHTML = mask(st) + GL[st] + ' (' + [...items.values()].filter((x) => x.t?.gearloot?.status === st).length + ')'
+const core = order.filter((i) => items.get(i).t.core)
+$('lg-core').innerHTML = '<i class="core" aria-hidden="true"></i>zrób przed pierwszym CV (' + core.length + ')'
+for (const b of document.querySelectorAll('[data-only].btn')) b.onclick = () => {
+  const on = map.dataset.only === b.dataset.only ? '' : b.dataset.only
+  map.dataset.only = on
+  document.querySelectorAll('[data-only].btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.only === on)))
+}
+$('skip').innerHTML = R.skip.map((x) => '<li>' + esc(x) + '</li>').join('')
+
+function draw() {
+  const o = map.getBoundingClientRect(), svg = map.querySelector('svg')
+  const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top, y: (b.top + b.bottom) / 2 - o.top, x: (b.left + b.right) / 2 - o.left } }
+  let out = '', prev = r(map.querySelector('.map-title'))
+  const spine = [...map.querySelectorAll('.hub, .spine .n')].map(r)
+  for (const c of spine) { out += `<path d="M${c.x},${prev.b} V${c.t}" stroke-width="3.5"/>`; prev = c }
+  map.querySelectorAll('.stage').forEach((st) => {
+    const h = r(st.querySelector('.hub')), [a, b] = st.querySelectorAll('.col')
+    for (const e of a.children) { const c = r(e), m = (c.r + h.l) / 2; out += `<path d="M${h.l},${h.y} C${m},${h.y} ${m},${c.y} ${c.r},${c.y}" stroke-width="3" stroke-dasharray=".8 8"/>` }
+    for (const e of b.children) { const c = r(e), m = (c.l + h.r) / 2; out += `<path d="M${h.r},${h.y} C${m},${h.y} ${m},${c.y} ${c.l},${c.y}" stroke-width="3" stroke-dasharray=".8 8"/>` }
+  })
+  svg.innerHTML = `<g fill="none" stroke="var(--line)" stroke-linecap="round">${out}</g>`
+}
+new ResizeObserver(draw).observe(map)
+
+const ST = { done: 'zrobione', learning: 'w trakcie', skipped: 'pominięte' }
+function paint() {
+  for (const [id, e] of els) { e.dataset.st = prog[id] || ''; e.setAttribute('aria-label', items.get(id).label + (items.get(id).t?.core ? ', najważniejsze przed CV' : '') + (items.get(id).t?.gearloot ? ', ' + GL[items.get(id).t.gearloot.status] : '') + (prog[id] ? ', ' + ST[prog[id]] : '')) }
+  const c = (s) => order.filter((i) => prog[i] === s).length, left = order.length - c('skipped'), p = left ? Math.round(c('done') / left * 100) : 0
+  $('pct').textContent = p + '%'; $('fill').style.width = p + '%'; $('nd').textContent = c('done'); $('nl').textContent = c('learning'); $('ns').textContent = c('skipped'); $('nt').textContent = order.length; $('nc').textContent = core.filter((i) => prog[i] === 'done').length + ' z ' + core.length
+  $('st').querySelectorAll('[data-s]').forEach((b) => { if (b.dataset.s) b.setAttribute('aria-pressed', String(prog[cur] === b.dataset.s)) })
+}
+let cur = null, back = null
+async function set(id, s) {
+  const old = prog[id], put = (v) => { if (v) prog[id] = v; else delete prog[id]; paint() }
+  put(s)
+  try {
+    const r = await fetch(API + '/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: s || 'pending', label: items.get(id).label }) })
+    if (!r.ok) throw new Error('HTTP ' + r.status)
+    say('')
+  } catch { if (prog[id] === (s || undefined)) put(old); say('Nie zapisano zmiany: brak połączenia z roadmap-api.') }
+}
+function open(id) {
+  if (!cur) back = document.activeElement
+  cur = id; const it = items.get(id); let h = ''
+  if (it.kind === 'topic') {
+    const t = it.t
+    h = `<p class="where">${esc(it.name)} · ${t.core ? '<i class="core" aria-hidden="true"></i>zrób przed pierwszym CV' : 'doczytaj w trakcie rekrutacji'}</p><p>${md(t.why)}</p>` + (lessons.has(t.id) ? `<a class="go" href="lesson.html?f=${t.id}">Otwórz lekcję</a>` : '<p class="where">Lekcja jeszcze nie powstała.</p>') + (t.have ? `<div class="box"><b>Co już masz:</b> ${md(t.have)}</div>` : '') + (t.gearloot ? `<div class="box glbox" style="margin-top:12px"><h3>${mask(t.gearloot.status)}${t.gearloot.status === 'jest' ? 'Już działa w GearLoot' : 'Do wdrożenia w GearLoot'}</h3><p><b>Co:</b> ${md(t.gearloot.co)}</p><p><b>Dlaczego:</b> ${md(t.gearloot.czemu)}</p></div>` : '') + `<h3>Czego się nauczyć</h3>${ul(t.learn)}<h3>Gotowe, gdy</h3><div class="box">${md(t.done)}</div><h3>Źródła</h3><ul>${t.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>`
+  } else if (it.kind === 'stage') h = `<p class="where">${esc(it.s.sub)}</p><p>${md(it.s.why)}</p><h3>Tematy</h3>${ul(it.s.topics.map((t) => t.label))}`
+  else if (it.kind === 'project') h = `<p>${md(it.p.text)}</p><h3>Gotowe, gdy</h3>${ul(it.p.done)}`
+  else if (it.kind === 'mile') h = `<p>Próbna rozmowa z AI w roli rekrutera. Odpowiadasz z pamięci, jedno pytanie naraz. Zaliczenie: średnia co najmniej 7/10 i żaden temat poniżej 5,5.</p><h3>Przykładowe pytania</h3>${ul(it.m.ask)}`
+  else h = `<p>${md(it.g.text)}</p><h3>Zanim wyślesz</h3>${ul(it.g.need)}`
+  $('dt').textContent = it.label; $('db').innerHTML = h
+  $('st').querySelectorAll('[data-s]').forEach((b) => { b.hidden = it.kind === 'stage'; b.style.display = it.kind === 'stage' ? 'none' : '' })
+  paint(); $('dr').classList.add('open'); $('dr').scrollTop = 0; $('scrim').hidden = false; $('x').focus()
+}
+function close() { if (!cur) return; cur = null; $('dr').classList.remove('open'); $('scrim').hidden = true; back?.focus() }
+$('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) set(cur, prog[cur] === b.dataset.s ? '' : b.dataset.s) }
+$('x').onclick = $('scrim').onclick = close
+addEventListener('keydown', (e) => {
+  if (!cur) return
+  if (e.key === 'Escape') return close()
+  if (e.key !== 'Tab') return
+  const f = [...$('dr').querySelectorAll('button, a')].filter((x) => x.offsetParent), a = f[0], z = f.at(-1)
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
+})
+$('next').onclick = () => { const id = order.find((i) => prog[i] === 'learning') || core.find((i) => !prog[i]) || order.find((i) => !prog[i]); if (!id) { say('Wszystkie tematy masz za sobą.'); return } els.get(id).scrollIntoView({ block: 'center' }); els.get(id).focus(); open(id) }
+paint()
+const hash = decodeURIComponent(location.hash.slice(1))
+if (items.has(hash)) open(hash)
+})()
+</script>
+</body>
+</html>

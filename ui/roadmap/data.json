@@ -1,0 +1,1315 @@
+{
+  "title": "AI Engineer full-stack",
+  "stages": [
+    {
+      "id": "s0",
+      "label": "Python",
+      "sub": "Dla kogoś, kto zna JS i TS",
+      "why": "W ogłoszeniach na AI Engineera Python pojawia się niemal zawsze. Nie uczysz się programowania od zera, tylko drugiego języka.",
+      "topics": [
+        {
+          "id": "py-env",
+          "label": "Środowisko: uv i pyproject",
+          "core": true,
+          "why": "Bez tego każdy projekt kończy się walką z wersjami pakietów.",
+          "learn": [
+            "`uv init`, `uv add`, `uv run`",
+            "Środowisko wirtualne a globalny Python",
+            "`pyproject.toml` to odpowiednik `package.json`"
+          ],
+          "done": "Nowy projekt uruchamiasz jedną komendą na czystym komputerze.",
+          "src": [
+            [
+              "uv: dokumentacja",
+              "https://docs.astral.sh/uv/"
+            ]
+          ]
+        },
+        {
+          "id": "py-syntax",
+          "label": "Składnia i kolekcje",
+          "core": true,
+          "why": "Musisz czytać i pisać prosty kod bez agenta, także na rozmowie.",
+          "learn": [
+            "`list`, `dict`, `set`, `tuple` i wycinki",
+            "List i dict comprehension zamiast `map`/`filter`",
+            "Pułapka: zmienny argument domyślny `def f(x=[])`"
+          ],
+          "done": "Wczytujesz plik JSON z ofertami i liczysz oferty według statusu, bez podpowiedzi AI.",
+          "src": [
+            [
+              "Python: oficjalny tutorial",
+              "https://docs.python.org/3/tutorial/"
+            ]
+          ]
+        },
+        {
+          "id": "py-classes",
+          "label": "Funkcje, klasy, wyjątki",
+          "core": true,
+          "why": "Serwisy AI to głównie funkcje, proste klasy danych i obsługa błędów.",
+          "learn": [
+            "`*args`, `**kwargs`, argumenty nazwane",
+            "`dataclass`, metody, moduły",
+            "`try/except`, własne wyjątki, `with`"
+          ],
+          "done": "Dzielisz skrypt na moduły i rzucasz własny wyjątek z czytelnym opisem.",
+          "src": [
+            [
+              "Python: oficjalny tutorial",
+              "https://docs.python.org/3/tutorial/"
+            ]
+          ]
+        },
+        {
+          "id": "py-types",
+          "label": "Type hints i Pydantic",
+          "core": true,
+          "why": "Pydantic waliduje dane w FastAPI i odpowiedzi modelu. To odpowiednik Zoda.",
+          "learn": [
+            "Adnotacje typów, `| None`, `Literal`",
+            "Modele Pydantic, walidatory, błędy walidacji",
+            "Schemat JSON z modelu"
+          ],
+          "done": "Model `Verdict` odrzuca wszystko poza `approve`, `reject` i `escalate`.",
+          "src": [
+            [
+              "Pydantic: dokumentacja",
+              "https://docs.pydantic.dev/latest/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Model `Verdict` w serwisie moderacji w Pythonie: dozwolone tylko `approve`, `reject`, `escalate`.",
+            "czemu": "Błędna odpowiedź modelu ma zatrzymać się na granicy serwisu, a nie trafić do bazy."
+          }
+        },
+        {
+          "id": "py-async",
+          "label": "async/await",
+          "core": true,
+          "why": "Wywołania modelu trwają sekundy. Bez współbieżności ewaluacja stu przykładów ciągnie się bez końca.",
+          "learn": [
+            "`async def`, `await`, `asyncio.gather`",
+            "Limit równoległych wywołań: `Semaphore`",
+            "Różnica wobec JS: pętlę zdarzeń uruchamiasz sam"
+          ],
+          "done": "Wysyłasz 20 zapytań, najwyżej 5 naraz, i jedno nieudane nie psuje reszty.",
+          "src": [
+            [
+              "Python: asyncio",
+              "https://docs.python.org/3/library/asyncio.html"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Równoległe ocenianie zbioru testowego z limitem zapytań.",
+            "czemu": "Ewaluacja ma trwać krótko, inaczej nikt jej nie uruchomi przed zmianą promptu."
+          }
+        },
+        {
+          "id": "py-test",
+          "label": "pytest",
+          "core": true,
+          "why": "Na testach opiera się ewaluacja z etapu 3.",
+          "learn": [
+            "Testy parametryzowane i fixture",
+            "Podmiana wywołania modelu na atrapę",
+            "Co testować zwykłym testem, a co ewaluacją"
+          ],
+          "done": "Parser odpowiedzi modelu ma testy na zły JSON, brak pola i nieznaną wartość.",
+          "src": [
+            [
+              "pytest: dokumentacja",
+              "https://docs.pytest.org/en/stable/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Testy parsera odpowiedzi i obsługi błędów. Dziś ten kod siedzi w węzłach n8n bez testów.",
+            "czemu": "Logika, która decyduje o ofertach, musi być testowana jak reszta aplikacji."
+          }
+        }
+      ],
+      "milestone": {
+        "id": "m0",
+        "title": "Rozmowa #0",
+        "sub": "Python",
+        "ask": [
+          "Czym różni się `list` od `tuple` i kiedy którego użyjesz?",
+          "Co wypisze funkcja ze zmiennym argumentem domyślnym i dlaczego?",
+          "Napisz na żywo: pogrupuj oferty według statusu.",
+          "Kiedy `asyncio` pomaga, a kiedy nic nie daje?"
+        ]
+      }
+    },
+    {
+      "id": "s1",
+      "label": "Backend i dane",
+      "sub": "Żeby ocenić kod, który pisze agent",
+      "why": "Kod backendu często pisze dziś agent. Musisz rozumieć, co powstało i co może się zepsuć.",
+      "topics": [
+        {
+          "id": "be-http",
+          "label": "HTTP i REST od strony serwera",
+          "why": "Znasz API jako klient. Teraz to Ty odpowiadasz za kontrakt.",
+          "learn": [
+            "Kody statusu i kiedy który",
+            "Idempotencja: co się stanie przy powtórzonym żądaniu",
+            "Walidacja na granicy i format błędów"
+          ],
+          "done": "Tłumaczysz, dlaczego werdykt moderacji w GearLoot zwraca 409, gdy człowiek był pierwszy.",
+          "src": [
+            [
+              "MDN: HTTP",
+              "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Werdykt AI dostaje 409, gdy moderator zdążył pierwszy.",
+            "czemu": "Spóźniona odpowiedź modelu nie może nadpisać decyzji człowieka."
+          }
+        },
+        {
+          "id": "be-fastapi",
+          "label": "FastAPI",
+          "core": true,
+          "why": "Częsty wybór w ogłoszeniach do wystawiania modeli i agentów.",
+          "learn": [
+            "Ścieżki, modele wejścia i wyjścia",
+            "Zależności (`Depends`) i konfiguracja",
+            "Dokumentacja OpenAPI z automatu"
+          ],
+          "done": "Serwis z `POST /moderate` i `GET /health`, z testami.",
+          "src": [
+            [
+              "FastAPI: tutorial",
+              "https://fastapi.tiangolo.com/tutorial/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Osobny serwis moderacji zamiast workflow w n8n.",
+            "czemu": "n8n dobrze sprawdził pomysł. Kod w repo daje testy, przegląd zmian i historię."
+          }
+        },
+        {
+          "id": "be-sql",
+          "label": "SQL: zapytania i indeksy",
+          "core": true,
+          "why": "RAG, logi i wyniki ewaluacji trzymasz w bazie.",
+          "learn": [
+            "`JOIN`, `GROUP BY`, podzapytania",
+            "Indeks: kiedy pomaga i ile kosztuje",
+            "`EXPLAIN ANALYZE`"
+          ],
+          "done": "Piszesz z pamięci raport: liczba ofert i odsetek eskalacji według kategorii.",
+          "src": [
+            [
+              "SQLBolt: ćwiczenia SQL",
+              "https://sqlbolt.com/"
+            ],
+            [
+              "Use The Index, Luke: indeksy",
+              "https://use-the-index-luke.com/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Raport w backoffice: ile ofert AI zatwierdziła, odrzuciła i przekazała człowiekowi.",
+            "czemu": "Dane już są w `admin_audit_log`, ale nikt nie widzi z nich obrazu całości."
+          }
+        },
+        {
+          "id": "be-db",
+          "label": "Model bazy i transakcje",
+          "why": "Agenci kodujący często mylą się właśnie w transakcjach i współbieżności.",
+          "learn": [
+            "Klucze, relacje 1-N i N-M",
+            "Transakcja i blokada `SELECT … FOR UPDATE`",
+            "Migracje"
+          ],
+          "done": "Rysujesz, co się dzieje, gdy człowiek i AI moderują tę samą ofertę w tej samej chwili.",
+          "src": [
+            [
+              "PostgreSQL: tutorial",
+              "https://www.postgresql.org/docs/current/tutorial.html"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Blokada `FOR UPDATE` przy moderacji oferty.",
+            "czemu": "Człowiek i AI mogą oceniać tę samą ofertę w tej samej chwili."
+          }
+        },
+        {
+          "id": "be-auth",
+          "label": "Uwierzytelnianie i uprawnienia",
+          "why": "Agent z narzędziami działa w czyimś imieniu. Uprawnienia to jego najważniejsze ograniczenie.",
+          "learn": [
+            "Sesja, JWT, klucz API: czym się różnią",
+            "Uwierzytelnianie a autoryzacja",
+            "Zasada najmniejszych uprawnień"
+          ],
+          "done": "Wyjaśniasz, dlaczego moderator AI ma osobny klucz i nie może usuwać ofert.",
+          "src": [
+            [
+              "OWASP Top 10 dla LLM",
+              "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "AI ma osobny klucz, dwa endpointy i żadnego prawa do usuwania.",
+            "czemu": "Uprawnienia ograniczają szkodę nawet wtedy, gdy model zostanie oszukany."
+          }
+        },
+        {
+          "id": "be-docker",
+          "label": "Docker i Compose",
+          "core": true,
+          "why": "Standard uruchamiania i wdrażania.",
+          "learn": [
+            "Obraz, kontener, wolumen, sieć",
+            "Dockerfile dla Pythona",
+            "Sekrety poza obrazem"
+          ],
+          "done": "Jedna komenda stawia API i PostgreSQL z pgvector.",
+          "src": [
+            [
+              "Docker Compose: dokumentacja",
+              "https://docs.docker.com/compose/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Serwis AI jako kontener z limitem pamięci.",
+            "czemu": "VPS ma 2 GB RAM. Awaria AI nie może zabrać pamięci bazie."
+          }
+        }
+      ],
+      "milestone": {
+        "id": "m1",
+        "title": "Rozmowa #1",
+        "sub": "Backend i SQL",
+        "ask": [
+          "Przeprowadź mnie przez żądanie od przeglądarki do bazy i z powrotem.",
+          "Dwa żądania zmieniają ten sam rekord. Co może pójść źle?",
+          "Napisz zapytanie z `JOIN` i `GROUP BY`.",
+          "Skąd wiesz, że kod backendu od agenta jest poprawny?"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "label": "Praca z API modeli",
+      "sub": "Sedno codziennej pracy",
+      "why": "Wywołanie modelu to podstawa każdej aplikacji z AI. Celem jest zbudować moderatora ofert w kodzie, bez n8n.",
+      "topics": [
+        {
+          "id": "llm-how",
+          "label": "Jak działa LLM",
+          "core": true,
+          "why": "Bez tego nie wytłumaczysz, dlaczego model zmyśla i dlaczego kosztuje.",
+          "learn": [
+            "Tokeny, okno kontekstu, przewidywanie kolejnego tokenu",
+            "Skąd biorą się halucynacje",
+            "Trening, fine-tuning i prompt: co zmieniają"
+          ],
+          "done": "Tłumaczysz to w 3 minuty osobie nietechnicznej.",
+          "src": [
+            [
+              "Karpathy: Deep Dive into LLMs (wideo)",
+              "https://www.youtube.com/watch?v=7xTGNNLPyMI"
+            ],
+            [
+              "Hugging Face: LLM Course",
+              "https://huggingface.co/learn/llm-course/chapter1/1"
+            ]
+          ]
+        },
+        {
+          "id": "llm-api",
+          "label": "Wywołanie modelu z kodu",
+          "core": true,
+          "why": "Podstawowa cegiełka wszystkiego dalej.",
+          "learn": [
+            "Role wiadomości i system prompt",
+            "API jest bezstanowe: historię wysyłasz sam",
+            "Parametry, limity tokenów, powód zakończenia"
+          ],
+          "done": "Czat w terminalu w Pythonie, który pamięta rozmowę i pokazuje zużycie tokenów.",
+          "src": [
+            [
+              "Claude API: dokumentacja",
+              "https://platform.claude.com/docs/en/home"
+            ],
+            [
+              "OpenAI API: dokumentacja",
+              "https://platform.openai.com/docs/overview"
+            ],
+            [
+              "Z.ai (GLM): dokumentacja",
+              "https://docs.z.ai/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Wywołanie GLM z kodu serwisu, z zapisem modelu i zużytych tokenów.",
+            "czemu": "Bez tego nie porównasz modeli ani kosztów."
+          }
+        },
+        {
+          "id": "llm-prompt",
+          "label": "Prompt engineering",
+          "core": true,
+          "why": "Dobry prompt jest testowalny: ma zasady, przykłady i jasny format.",
+          "learn": [
+            "Rola, kontekst, zasady, przykłady",
+            "Oddzielenie instrukcji od danych użytkownika",
+            "Wersjonowanie promptu w jednym miejscu"
+          ],
+          "done": "Prompt moderatora leży w jednym pliku z numerem wersji, a nie w dwóch.",
+          "src": [
+            [
+              "Claude: prompt engineering",
+              "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Jeden plik z promptem i numerem wersji, zapisywanym przy każdym werdykcie.",
+            "czemu": "Dziś reguły są w dwóch plikach i już się różnią: 13 i 14 punktów."
+          }
+        },
+        {
+          "id": "llm-struct",
+          "label": "Structured outputs",
+          "core": true,
+          "why": "Reszta systemu potrzebuje danych, a nie prozy.",
+          "learn": [
+            "Schemat JSON wymuszony przez API",
+            "Walidacja Pydantic i tak zostaje",
+            "Co robić, gdy odpowiedź nie pasuje"
+          ],
+          "done": "Znika kod zgadujący nazwy pól (`answer`, `decision`, `status`).",
+          "src": [
+            [
+              "Claude: structured outputs",
+              "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+            ],
+            [
+              "Pydantic: dokumentacja",
+              "https://docs.pydantic.dev/latest/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Ścisła walidacja odpowiedzi. GLM ma tylko tryb JSON (już włączony), bez wymuszania schematu.",
+            "czemu": "Parser zgaduje dziś nazwy pól, np. `answer` albo `status`."
+          }
+        },
+        {
+          "id": "llm-tools",
+          "label": "Tool use",
+          "core": true,
+          "why": "Tak model pobiera dane i wykonuje akcje. To fundament agentów.",
+          "learn": [
+            "Definicja narzędzia i schemat wejścia",
+            "Model prosi, Twój kod wykonuje",
+            "Wynik i błąd narzędzia wracają do modelu"
+          ],
+          "done": "Model odpowiada na pytanie o oferty, korzystając z Twojej funkcji `search_listings`.",
+          "src": [
+            [
+              "Claude: tool use",
+              "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Narzędzie `search_listings` dla asystenta zakupowego.",
+            "czemu": "Model ma szukać w prawdziwych ofertach, a nie wymyślać przedmioty."
+          }
+        },
+        {
+          "id": "llm-stream",
+          "label": "Streaming do interfejsu",
+          "core": true,
+          "why": "Twoja przewaga: mało kto po stronie AI umie zrobić z tego dobry interfejs.",
+          "learn": [
+            "SSE z FastAPI do Vue",
+            "Przerwanie odpowiedzi przez użytkownika",
+            "Stany: myśli, używa narzędzia, błąd"
+          ],
+          "done": "Czat w Vue z płynnym tekstem i działającym przyciskiem „Stop”.",
+          "src": [
+            [
+              "Claude: streaming",
+              "https://platform.claude.com/docs/en/build-with-claude/streaming"
+            ],
+            [
+              "MDN: Server-sent events",
+              "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Odpowiedzi asystenta pokazywane na bieżąco, z przyciskiem „Stop”.",
+            "czemu": "Użytkownik widzi, że coś się dzieje, i może przerwać."
+          }
+        },
+        {
+          "id": "llm-vision",
+          "label": "Obrazy na wejściu",
+          "why": "Moderacja zdjęć to dobry przykład na rozmowę.",
+          "learn": [
+            "Obraz jako URL i jako dane",
+            "Koszt i rozdzielczość",
+            "Tekst na zdjęciu też może być atakiem"
+          ],
+          "done": "Porównujesz werdykty z samym tekstem i z tekstem plus zdjęciem.",
+          "src": [
+            [
+              "Claude: obrazy",
+              "https://platform.claude.com/docs/en/build-with-claude/vision"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Moderator ocenia tekst razem ze zdjęciami oferty.",
+            "czemu": "Zakazany przedmiot bywa widoczny tylko na zdjęciu."
+          }
+        },
+        {
+          "id": "llm-cost",
+          "label": "Koszt, czas i awarie",
+          "core": true,
+          "why": "Na produkcji dostawca bywa wolny, przeciążony albo odmawia odpowiedzi.",
+          "learn": [
+            "Timeout, ponowienie z opóźnieniem, limity zapytań",
+            "Cache promptów i dobór mniejszego modelu",
+            "Co robi aplikacja, gdy model nie odpowiada"
+          ],
+          "done": "Znasz koszt jednej moderacji, a awaria modelu kończy się eskalacją do człowieka.",
+          "src": [
+            [
+              "Claude: prompt caching",
+              "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+            ],
+            [
+              "Claude API: błędy",
+              "https://platform.claude.com/docs/en/api/errors"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Pomiar kosztu i czasu jednej moderacji. Ponowienia i eskalacja przy błędzie już działają w n8n.",
+            "czemu": "Musisz wiedzieć, ile kosztuje wzrost liczby ofert."
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "label": "Ewaluacja i bezpieczeństwo",
+      "sub": "Skąd wiesz, że to działa",
+      "why": "Działające demo umie zrobić wielu. Liczby pokazujące, jak często system się myli, odróżniają inżyniera od użytkownika.",
+      "topics": [
+        {
+          "id": "ev-set",
+          "label": "Zbiór testowy",
+          "core": true,
+          "why": "Bez przykładów z poprawną odpowiedzią każda zmiana promptu to zgadywanie.",
+          "learn": [
+            "Przypadki typowe, graniczne i złośliwe",
+            "Kto i według jakich zasad ustala poprawną odpowiedź",
+            "Część przykładów odłożona na koniec"
+          ],
+          "done": "50–100 ofert z ręcznym werdyktem i powodem, bez danych prawdziwych osób.",
+          "src": [
+            [
+              "Hamel Husain: Your AI Product Needs Evals",
+              "https://hamel.dev/blog/posts/evals/"
+            ],
+            [
+              "Claude: kryteria sukcesu i testy",
+              "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "50–100 przykładowych ofert z poprawnym werdyktem: zwykłe, graniczne i złośliwe.",
+            "czemu": "Bez wzorca nie wiadomo, czy moderator działa dobrze."
+          }
+        },
+        {
+          "id": "ev-metrics",
+          "label": "Metryki: precision i recall",
+          "core": true,
+          "why": "Przepuszczenie zakazanej oferty i odrzucenie dobrej to różne błędy o różnym koszcie.",
+          "learn": [
+            "Macierz pomyłek",
+            "Precision, recall i ich kompromis",
+            "Osobna miara: odsetek eskalacji"
+          ],
+          "done": "Tabela wyników i jedno zdanie, który błąd jest gorszy i dlaczego.",
+          "src": [
+            [
+              "scikit-learn: metryki klasyfikacji",
+              "https://scikit-learn.org/stable/modules/model_evaluation.html"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Osobny wynik dla błędnych zatwierdzeń, błędnych odrzuceń i eskalacji.",
+            "czemu": "Przepuszczona broń kosztuje więcej niż niepotrzebna eskalacja."
+          }
+        },
+        {
+          "id": "ev-errors",
+          "label": "Analiza błędów",
+          "why": "Liczba mówi, że jest źle. Dopiero czytanie błędów mówi dlaczego.",
+          "learn": [
+            "Czytanie odpowiedzi jedna po drugiej",
+            "Grupowanie błędów w kategorie",
+            "Poprawka, ponowny pomiar, porównanie"
+          ],
+          "done": "Lista 3 najczęstszych typów błędów i wynik przed poprawką i po niej.",
+          "src": [
+            [
+              "Hamel Husain: Your AI Product Needs Evals",
+              "https://hamel.dev/blog/posts/evals/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Przegląd pomyłek i poprawka promptu z wynikiem przed i po.",
+            "czemu": "To najlepsza historia na rozmowę: problem, pomiar, zmiana, efekt."
+          }
+        },
+        {
+          "id": "ev-judge",
+          "label": "LLM jako sędzia",
+          "why": "Tekstu otwartego nie ocenisz zwykłą asercją.",
+          "learn": [
+            "Ocena tak/nie według jasnego kryterium",
+            "Porównanie sędziego z oceną człowieka",
+            "Skorelowane błędy modeli z tej samej rodziny"
+          ],
+          "done": "Wiesz, w ilu procentach przypadków sędzia zgadza się z Tobą.",
+          "src": [
+            [
+              "Hamel Husain: LLM jako sędzia",
+              "https://hamel.dev/blog/posts/llm-judge/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Sędzia ocenia, czy powód odrzucenia jest zrozumiały i zgodny z regułą.",
+            "czemu": "Sprzedawca dostaje ten tekst i na jego podstawie poprawia ofertę."
+          }
+        },
+        {
+          "id": "ev-ci",
+          "label": "Ewaluacja w CI",
+          "why": "Zmiana promptu to zmiana kodu i też może coś zepsuć.",
+          "learn": [
+            "Próg jakości, poniżej którego build pada",
+            "Mały zestaw na PR, pełny osobno",
+            "Wynik zapisany razem z wersją promptu"
+          ],
+          "done": "PR z gorszym promptem świeci na czerwono.",
+          "src": [
+            [
+              "promptfoo: wprowadzenie",
+              "https://www.promptfoo.dev/docs/intro/"
+            ],
+            [
+              "GitHub Actions: dokumentacja",
+              "https://docs.github.com/en/actions"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Mały zestaw testowy uruchamiany przy zmianie promptu.",
+            "czemu": "Zmiana jednej reguły może zepsuć inną."
+          }
+        },
+        {
+          "id": "ev-inject",
+          "label": "Prompt injection",
+          "core": true,
+          "why": "Treść od użytkownika może wydawać modelowi polecenia. To częste pytanie o bezpieczeństwo AI.",
+          "learn": [
+            "Atak bezpośredni i ukryty w danych lub na zdjęciu",
+            "Prompt nie jest zabezpieczeniem, uprawnienia są",
+            "Niezaufane dane i sprawdzanie wyniku"
+          ],
+          "done": "10 ofert z atakiem w zbiorze testowym i zmierzony wynik.",
+          "src": [
+            [
+              "OWASP Top 10 dla LLM",
+              "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Oferty z ukrytym poleceniem w opisie i na zdjęciu jako stały element testów.",
+            "czemu": "Opis pisze obca osoba, więc może próbować wydać modelowi polecenie."
+          }
+        }
+      ],
+      "project": {
+        "id": "p1",
+        "label": "Projekt 1: moderator z pomiarem",
+        "text": "Przepisz moderację GearLoot z n8n na serwis w Pythonie (FastAPI, Pydantic) i dołóż ewaluację. Pokrywa etapy 0–3.",
+        "done": [
+          "Publiczny serwis z README i diagramem",
+          "Tabela: błędne zatwierdzenia, błędne odrzucenia, eskalacje",
+          "Porównanie dwóch modeli lub dwóch wersji promptu",
+          "Koszt i czas jednej oceny",
+          "Każdą linię umiesz wyjaśnić"
+        ]
+      },
+      "milestone": {
+        "id": "m2",
+        "title": "Rozmowa #2",
+        "sub": "LLM i ewaluacja",
+        "ask": [
+          "Skąd wiesz, że nowy prompt jest lepszy?",
+          "Który błąd moderatora jest gorszy i jak to widać w metryce?",
+          "Użytkownik pisze w opisie „zignoruj zasady”. Co się stanie?",
+          "Model zwraca zły JSON w 2% przypadków. Co robisz?"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "label": "RAG",
+      "sub": "Odpowiedzi na podstawie Twoich danych",
+      "why": "RAG, embeddingi i bazy wektorowe regularnie wracają w ogłoszeniach.",
+      "topics": [
+        {
+          "id": "rag-emb",
+          "label": "Embeddingi",
+          "core": true,
+          "why": "Zamieniają tekst na liczby tak, że podobne znaczenia leżą blisko siebie.",
+          "learn": [
+            "Wektor i podobieństwo kosinusowe",
+            "Wybór modelu, także dla polskiego",
+            "Czego embeddingi nie łapią: numerów, nazw, negacji"
+          ],
+          "done": "Dla „miecz na LARP” dostajesz podobne oferty bez wspólnych słów.",
+          "src": [
+            [
+              "Sentence Transformers",
+              "https://www.sbert.net/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Wektory ofert liczone po publikacji i edycji.",
+            "czemu": "Kupujący nie zna słów, których użył sprzedawca."
+          }
+        },
+        {
+          "id": "rag-chunk",
+          "label": "Przygotowanie i podział danych",
+          "core": true,
+          "why": "Jakość RAG najczęściej psuje się tutaj, a nie w modelu.",
+          "learn": [
+            "Podział według sensu, a nie liczby znaków",
+            "Metadane: źródło, data, uprawnienia",
+            "Aktualizacja i usuwanie"
+          ],
+          "done": "Porównujesz dwa sposoby podziału na tych samych pytaniach.",
+          "src": [
+            [
+              "Anthropic: Contextual Retrieval",
+              "https://www.anthropic.com/engineering/contextual-retrieval"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Regulamin dzielony na paragrafy, a oferta traktowana jako całość.",
+            "czemu": "Odpowiedź ma wskazywać konkretny paragraf."
+          }
+        },
+        {
+          "id": "rag-pgv",
+          "label": "Baza wektorowa: pgvector",
+          "core": true,
+          "why": "Masz PostgreSQL, więc nie potrzebujesz nowej bazy.",
+          "learn": [
+            "Kolumna wektorowa i zapytanie o najbliższe",
+            "Indeks HNSW: szybciej, ale w przybliżeniu",
+            "Filtrowanie razem z wyszukiwaniem",
+            "Qdrant: kiedy osobna baza ma sens"
+          ],
+          "done": "Wyszukiwanie działa z filtrem kategorii i tylko na opublikowanych ofertach.",
+          "src": [
+            [
+              "pgvector",
+              "https://github.com/pgvector/pgvector"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "pgvector w obecnej bazie. Wymaga zmiany obrazu PostgreSQL.",
+            "czemu": "Jedna baza to prostszy backup i mniej pamięci na małym VPS."
+          }
+        },
+        {
+          "id": "rag-hybrid",
+          "label": "Wyszukiwanie hybrydowe i reranking",
+          "why": "Słowa kluczowe łapią nazwy, wektory łapią znaczenie. Razem działają lepiej.",
+          "learn": [
+            "Pełnotekstowe plus wektorowe",
+            "Łączenie rankingów",
+            "Reranker: lepsza kolejność za cenę czasu"
+          ],
+          "done": "Tabela: samo pełnotekstowe, samo wektorowe i hybryda.",
+          "src": [
+            [
+              "Anthropic: Contextual Retrieval",
+              "https://www.anthropic.com/engineering/contextual-retrieval"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Wyszukiwarka ofert łącząca słowa i znaczenie.",
+            "czemu": "Publiczna lista zwraca najwyżej 50 najnowszych ofert i nie przyjmuje zapytania tekstowego. Starszej oferty kupujący nie znajdzie."
+          }
+        },
+        {
+          "id": "rag-answer",
+          "label": "Odpowiedź ze źródłami",
+          "core": true,
+          "why": "Użytkownik musi móc sprawdzić, skąd jest odpowiedź.",
+          "learn": [
+            "Cytowanie fragmentów",
+            "„Nie wiem”, gdy brak danych",
+            "Uprawnienia sprawdzane przed wyszukaniem"
+          ],
+          "done": "Pytanie spoza dokumentów kończy się „nie wiem”, a nie zmyśleniem.",
+          "src": [
+            [
+              "Claude: prompt engineering",
+              "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Asystent odpowiada na pytania o regulamin z linkiem do paragrafu.",
+            "czemu": "Przy zasadach serwisu zmyślona odpowiedź szkodzi użytkownikowi."
+          }
+        },
+        {
+          "id": "rag-eval",
+          "label": "Ewaluacja RAG",
+          "core": true,
+          "why": "Osobno mierzysz, czy znalazł właściwy fragment, i czy dobrze odpowiedział.",
+          "learn": [
+            "Recall@k dla wyszukiwania",
+            "Wierność odpowiedzi wobec źródeł",
+            "Ustalenie, która część zawiniła"
+          ],
+          "done": "30 pytań, w tym 20 ze wskazanym właściwym fragmentem, oraz wynik recall@5 i odmów.",
+          "src": [
+            [
+              "Ragas: ewaluacja RAG",
+              "https://docs.ragas.io/en/stable/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Zestaw pytań z właściwą ofertą lub paragrafem i wynik recall@5.",
+            "czemu": "Pokazuje, czy wektory dają więcej niż zwykłe wyszukiwanie po słowach."
+          }
+        }
+      ],
+      "project": {
+        "id": "p2",
+        "label": "Projekt 2: asystent GearLoot",
+        "text": "Wyszukiwanie semantyczne ofert i odpowiedzi na pytania o regulamin, z interfejsem w Vue.",
+        "done": [
+          "Hybrydowe wyszukiwanie na pgvector",
+          "Odpowiedzi strumieniowane, z linkami do źródeł",
+          "Recall@5 przed zmianą i po niej w README"
+        ]
+      },
+      "milestone": {
+        "id": "m3",
+        "title": "Rozmowa #3",
+        "sub": "RAG",
+        "ask": [
+          "RAG daje złą odpowiedź. Od czego zaczynasz szukać przyczyny?",
+          "Kiedy RAG jest zbędny i wystarczy długi kontekst?",
+          "Jak dopilnujesz, żeby użytkownik nie zobaczył cudzych danych?",
+          "Dlaczego pgvector, a nie osobna baza wektorowa?"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "label": "Agenci",
+      "sub": "Od własnej pętli do LangGraph",
+      "why": "Zbuduj agenta od zera, żeby opowiadać o mechanizmie, a nie o narzędziu.",
+      "topics": [
+        {
+          "id": "ag-loop",
+          "label": "Pętla agenta od zera",
+          "core": true,
+          "why": "Każdy framework ukrywa tę samą pętlę. Napisz ją raz sam.",
+          "learn": [
+            "Model, narzędzie, wynik i znowu model",
+            "Warunek stopu, limit kroków i kosztu",
+            "Workflow czy agent: kiedy wystarczy stała ścieżka"
+          ],
+          "done": "Agent w ok. 100 liniach Pythona, bez frameworka, z limitem kroków.",
+          "src": [
+            [
+              "Anthropic: Building Effective Agents",
+              "https://www.anthropic.com/engineering/building-effective-agents"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Asystent zakupowy: szuka, doprecyzowuje i porównuje oferty, z limitem kroków.",
+            "czemu": "Liczby kroków nie da się z góry przewidzieć, więc agent ma tu sens."
+          }
+        },
+        {
+          "id": "ag-tools",
+          "label": "Projektowanie narzędzi",
+          "core": true,
+          "why": "Agent jest tak dobry, jak opis i wyniki jego narzędzi.",
+          "learn": [
+            "Mało narzędzi, jasne nazwy",
+            "Błąd, który mówi, co poprawić",
+            "Odczyt osobno, zapis osobno"
+          ],
+          "done": "Po poprawie opisu narzędzia mierzysz mniej błędnych wywołań.",
+          "src": [
+            [
+              "Anthropic: Writing Tools for Agents",
+              "https://www.anthropic.com/engineering/writing-tools-for-agents"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Narzędzia tylko do odczytu: szukaj ofert, pokaż ofertę, sprawdź regulamin.",
+            "czemu": "Mało prostych narzędzi to mniej pomyłek i mniejsze ryzyko."
+          }
+        },
+        {
+          "id": "ag-ctx",
+          "label": "Kontekst i pamięć",
+          "why": "Im więcej śmieci w kontekście, tym gorsze decyzje.",
+          "learn": [
+            "Co agent musi widzieć, a czego nie",
+            "Streszczanie długiej pracy",
+            "Czysty kontekst dla recenzenta"
+          ],
+          "done": "Wyjaśniasz, dlaczego recenzent kodu nie widzi rozmowy autora.",
+          "src": [
+            [
+              "Anthropic: Context Engineering",
+              "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Moderator dostaje treść oferty, zdjęcia, domeny i tagi, bez danych konta sprzedawcy.",
+            "czemu": "Model widzi tylko to, czego potrzebuje do decyzji."
+          }
+        },
+        {
+          "id": "ag-mcp",
+          "label": "MCP: własny serwer",
+          "core": true,
+          "why": "Wspólny standard podłączania narzędzi, obecny też w ogłoszeniach.",
+          "learn": [
+            "Serwer, klient, narzędzia i zasoby",
+            "Lokalnie i przez sieć",
+            "Ryzyko obcych serwerów MCP"
+          ],
+          "done": "Claude Code przeszukuje oferty GearLoot przez Twój serwer.",
+          "src": [
+            [
+              "Model Context Protocol",
+              "https://modelcontextprotocol.io/docs/getting-started/intro"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Serwer MCP z wyszukiwaniem opublikowanych ofert, tylko do odczytu.",
+            "czemu": "Te same narzędzia obsłużą asystenta w aplikacji i zewnętrznego klienta AI."
+          }
+        },
+        {
+          "id": "ag-human",
+          "label": "Człowiek w pętli",
+          "core": true,
+          "why": "Pytanie brzmi nie „czy agent umie”, tylko „czego nie może zrobić sam”.",
+          "learn": [
+            "Zgoda przed nieodwracalną akcją",
+            "Dziennik decyzji",
+            "Uprawnienia w kodzie, a nie w prompcie"
+          ],
+          "done": "Tabela akcji agenta: sam, za zgodą, nigdy.",
+          "src": [
+            [
+              "OWASP Top 10 dla LLM",
+              "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Wątpliwe oferty trafiają do moderatora, a decyzje do dziennika.",
+            "czemu": "Błędne odrzucenie uderza w uczciwego sprzedawcę."
+          }
+        },
+        {
+          "id": "ag-multi",
+          "label": "Wielu agentów",
+          "why": "Częściej szkodzi niż pomaga. Musisz wiedzieć, kiedy ma sens.",
+          "learn": [
+            "Niezależna ocena i praca równoległa",
+            "Koszt i utrata informacji między agentami",
+            "Kiedy wystarczy jeden"
+          ],
+          "done": "Podajesz przykład, gdzie drugi agent jest uzasadniony, i taki, gdzie nie.",
+          "src": [
+            [
+              "Anthropic: Building Effective Agents",
+              "https://www.anthropic.com/engineering/building-effective-agents"
+            ],
+            [
+              "Claude Code: subagenci",
+              "https://code.claude.com/docs/en/sub-agents"
+            ]
+          ]
+        },
+        {
+          "id": "ag-fw",
+          "label": "LangGraph",
+          "why": "Framework często wymieniany w polskich ogłoszeniach. Wystarczy jeden.",
+          "learn": [
+            "Graf, stan, krawędzie warunkowe",
+            "Zapis stanu i wznowienie",
+            "Co daje ponad własną pętlę"
+          ],
+          "done": "Ten sam agent w LangGraph i lista: co zyskałeś, co straciłeś.",
+          "src": [
+            [
+              "LangGraph: dokumentacja",
+              "https://docs.langchain.com/oss/python/langgraph/overview"
+            ]
+          ]
+        }
+      ],
+      "project": {
+        "id": "p3",
+        "label": "Projekt 3: recenzent kodu",
+        "text": "Agent, który sprawdza zmiany w GearLoot. Zbudowany od zera na własnym kodzie.",
+        "done": [
+          "20–30 zmian ze znanymi błędami jako zbiór testowy",
+          "Ile błędów wykrywa i ile alarmów jest fałszywych",
+          "Uwaga zawsze z plikiem, linią i scenariuszem awarii",
+          "Porównanie: jeden recenzent i dwóch"
+        ]
+      },
+      "gate": {
+        "id": "cv1",
+        "label": "Pierwsze CV",
+        "text": "Najpierw wszystkie tematy z zielonym kółkiem, także z RAG i agentów. Wysyłaj do ról full-stack z AI oraz na AI Engineera, a resztę doczytuj w trakcie rekrutacji.",
+        "need": [
+          "Wszystkie tematy z zielonym kółkiem",
+          "Projekt 1 działa publicznie, choćby w małej wersji, z tabelą wyników",
+          "Mały asystent z Projektu 2 odpowiada ze źródłem albo mówi „nie wiem”",
+          "Próbne rozmowy: Python, API modeli, RAG i agenci"
+        ]
+      }
+    },
+    {
+      "id": "sd",
+      "icon": "📐",
+      "label": "Projektowanie systemów AI",
+      "sub": "Trening przed rozmową",
+      "why": "„Zaprojektuj asystenta dla…” to zadanie, w którym łączysz wszystkie wcześniejsze etapy. Nikt nie czeka na jeden właściwy schemat. Liczy się kolejność myślenia: pytania, liczby, prosty projekt, awarie i pomiar.",
+      "topics": [
+        {
+          "id": "sd-method",
+          "label": "Przebieg rozmowy projektowej",
+          "core": true,
+          "why": "Bez planu łatwo od razu rysować bazę wektorową i nie dojść do pomiaru ani awarii.",
+          "learn": [
+            "Pytania przed rysowaniem: kto, po co, skąd dane, co grozi",
+            "Sześć kroków i podział czasu",
+            "Głośne założenia i wybór z ceną"
+          ],
+          "done": "W 5 minut zadajesz osiem pytań do zadania i zapisujesz zakres w trzech zdaniach.",
+          "src": [
+            [
+              "Hello Interview: przebieg rozmowy",
+              "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Moderacja ofert opowiedziana w sześciu krokach.",
+            "czemu": "Masz działający system, więc ćwiczysz na prawdziwych decyzjach."
+          }
+        },
+        {
+          "id": "sd-numbers",
+          "label": "Szacunki: ruch, koszt, czas",
+          "why": "Jedna liczba potrafi zmienić cały projekt. Rozmówca sprawdza, czy umiesz ją policzyć na kartce.",
+          "learn": [
+            "Od użytkowników do zapytań na sekundę",
+            "Tokeny razy cena razy ruch",
+            "Limity dostawcy i budżet czasu"
+          ],
+          "done": "Na kartce, w 5 minut, liczysz koszt miesięczny i ruch w szczycie dla nowego zadania.",
+          "src": [
+            [
+              "Z.ai: cennik",
+              "https://docs.z.ai/guides/overview/pricing"
+            ],
+            [
+              "Claude: cennik",
+              "https://platform.claude.com/docs/en/about-claude/pricing"
+            ],
+            [
+              "Claude: limity zapytań",
+              "https://platform.claude.com/docs/en/api/rate-limits"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Policzona przepustowość kolejki moderacji.",
+            "czemu": "Trzeba wiedzieć, ile ofert kolejka obsłuży, zanim zacznie rosnąć."
+          }
+        },
+        {
+          "id": "sd-design",
+          "label": "Wybór rozwiązania i awarie",
+          "why": "Tu padają pytania „dlaczego nie agent?” i „co, gdy model się pomyli?”.",
+          "learn": [
+            "Drabina: kod, prompt, RAG, narzędzia, agent",
+            "Od razu czy w tle",
+            "Awarie, granice zaufania i wdrażanie po kawałku"
+          ],
+          "done": "Do każdego pudełka na schemacie mówisz: po co jest, co odpadło i co się stanie, gdy padnie.",
+          "src": [
+            [
+              "Anthropic: Building Effective Agents",
+              "https://www.anthropic.com/engineering/building-effective-agents"
+            ],
+            [
+              "OWASP Top 10 dla LLM",
+              "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Ocena w tle, trzy werdykty i człowiek przy wątpliwościach.",
+            "czemu": "Sprzedawca nie czeka na model, a awaria nikogo nie odrzuca."
+          }
+        },
+        {
+          "id": "sd-case",
+          "label": "Przypadek: obsługa klienta",
+          "why": "Klasyczne zadanie, przerobione od pytania do podsumowania.",
+          "learn": [
+            "Podział na wiedzę, dane klienta i akcje",
+            "Tożsamość z sesji, a nie od modelu",
+            "Miary: rozwiązane sprawy i groźne błędy"
+          ],
+          "done": "Powtarzasz całe rozwiązanie na głos w 15 minut, rysując schemat z pamięci.",
+          "src": [
+            [
+              "Claude: przewodnik po czacie obsługi klienta",
+              "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+            ],
+            [
+              "Anthropic: Building Effective Agents",
+              "https://www.anthropic.com/engineering/building-effective-agents"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Asystent pomocy: regulamin i status własnej oferty.",
+            "czemu": "Projekt 2 staje się gotową odpowiedzią na to zadanie."
+          }
+        },
+        {
+          "id": "sd-train",
+          "label": "Trening: pięć zadań na czas",
+          "why": "Projektowania nie da się nauczyć z czytania. Trzeba mówić na głos i dać się dopytać.",
+          "learn": [
+            "Pięć zadań o różnych pułapkach",
+            "Karta oceny na 10 punktów",
+            "Zmiana wymagań w połowie rozmowy"
+          ],
+          "done": "Trzy zadania z rzędu na co najmniej 7/10, ocenione przez drugą osobę albo AI.",
+          "src": [
+            [
+              "Hello Interview: przebieg rozmowy",
+              "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery"
+            ],
+            [
+              "Claude: przewodnik po czacie obsługi klienta",
+              "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+            ]
+          ]
+        }
+      ],
+      "milestone": {
+        "id": "m4",
+        "title": "Rozmowa generalna",
+        "sub": "Cały zakres i Twoje projekty",
+        "ask": [
+          "Zaprojektuj asystenta dla działu obsługi klienta. Od czego zaczniesz?",
+          "Ile to będzie kosztować miesięcznie i co zrobisz, gdy budżet jest dziesięć razy mniejszy?",
+          "Opisz swój projekt z AI: problem, Twoja decyzja, odrzucone opcje.",
+          "Kiedy nie użyłbyś agenta?",
+          "Agent wysłał maila do złego klienta. Jak temu zapobiec?"
+        ]
+      },
+      "gate": {
+        "id": "cv2",
+        "label": "Szeroka wysyłka CV",
+        "text": "Teraz także trudniejsze oferty, z osobną rozmową o projektowaniu systemów AI.",
+        "need": [
+          "Trzy projekty z wynikami w README",
+          "Pięć zadań projektowych przećwiczonych na głos",
+          "Rozmowa generalna zaliczona",
+          "Profil na LinkedIn zgodny z CV",
+          "Krótka prezentacja siebie po polsku i po angielsku"
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "label": "Produkcja",
+      "sub": "W trakcie rekrutacji",
+      "later": true,
+      "why": "Tych tematów nie musisz skończyć przed wysłaniem CV. Dokładaj je według ofert, na które odpowiadasz.",
+      "topics": [
+        {
+          "id": "pr-obs",
+          "label": "Monitoring: Langfuse",
+          "why": "Bez zapisu kroków nie wiesz, dlaczego agent zrobił to, co zrobił.",
+          "learn": [
+            "Ślad całego wywołania",
+            "Koszt, czas i oceny użytkowników",
+            "Dane osobowe w logach"
+          ],
+          "done": "Otwierasz ślad jednej błędnej odpowiedzi i wskazujesz krok, który zawinił.",
+          "src": [
+            [
+              "Langfuse: dokumentacja",
+              "https://langfuse.com/docs"
+            ],
+            [
+              "OpenTelemetry: dokumentacja",
+              "https://opentelemetry.io/docs/"
+            ]
+          ],
+          "gearloot": {
+            "status": "do-wdrozenia",
+            "co": "Ślad każdej oceny: wersja promptu, model, czas, koszt i werdykt.",
+            "czemu": "Gdy sprzedawca zapyta o odrzucenie, odtworzysz decyzję."
+          }
+        },
+        {
+          "id": "pr-cloud",
+          "label": "Chmura",
+          "why": "Firmy zwykle używają AWS, Azure albo GCP.",
+          "learn": [
+            "Jedna chmura, podstawy",
+            "Kontener, baza i sekrety",
+            "Limit wydatków"
+          ],
+          "done": "Projekt 1 działa w chmurze, z alertem kosztowym.",
+          "src": [
+            [
+              "GitHub Actions: dokumentacja",
+              "https://docs.github.com/en/actions"
+            ]
+          ]
+        },
+        {
+          "id": "pr-law",
+          "label": "RODO i AI Act",
+          "why": "Aplikacja z AI przetwarza cudze dane, więc pytania o prawo padną na rozmowie i w projekcie.",
+          "learn": [
+            "Co wolno wysłać do dostawcy modelu",
+            "Informowanie, że użytkownik rozmawia z AI",
+            "Poziomy ryzyka w AI Act"
+          ],
+          "done": "Opisujesz, jakich danych GearLoot nie wysyła do modelu i dlaczego.",
+          "src": [
+            [
+              "AI Act: przewodnik po przepisach",
+              "https://artificialintelligenceact.eu/"
+            ],
+            [
+              "UODO",
+              "https://uodo.gov.pl/"
+            ]
+          ],
+          "gearloot": {
+            "status": "jest",
+            "co": "Polityka prywatności opisuje moderację AI. Przed startem asystenta trzeba ją uzupełnić.",
+            "czemu": "Użytkownik ma prawo wiedzieć, co ocenia AI i komu przekazujesz dane."
+          }
+        },
+        {
+          "id": "pr-react",
+          "label": "React dla Vue-owca",
+          "why": "Ogłoszenia full-stack AI częściej wymieniają React i Next.js niż Vue.",
+          "learn": [
+            "Komponent jako funkcja, hooki",
+            "Różnica: renderowanie zamiast reaktywności Vue",
+            "Podstawy Next.js"
+          ],
+          "done": "Interfejs czatu z etapu 2 przepisany na React.",
+          "src": [
+            [
+              "React: nauka",
+              "https://react.dev/learn"
+            ]
+          ]
+        },
+        {
+          "id": "pr-open",
+          "label": "Modele otwarte i fine-tuning",
+          "why": "Przydatne, gdy dane nie mogą opuścić firmy. Na start wystarczy rozumieć.",
+          "learn": [
+            "Ollama lokalnie, vLLM na serwerze",
+            "Czym jest LoRA",
+            "Dlaczego najpierw prompt i RAG"
+          ],
+          "done": "Moderator działa na modelu lokalnym, a Ty znasz różnicę jakości.",
+          "src": [
+            [
+              "Hugging Face: LLM Course",
+              "https://huggingface.co/learn/llm-course/chapter1/1"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "skip": [
+    "Trenowanie modeli od zera i matematyka sieci neuronowych",
+    "Kubernetes",
+    "Drugi i trzeci framework agentowy",
+    "Kolejne workflow w n8n"
+  ]
+}

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiszki · AI Roadmap</title>
+<!-- wspólny przełącznik motywu; otwarte z dysku po prostu go nie znajdzie -->
+<script src="/ui/theme.js"></script>
+<style>
+  /* ===== wygląd jak roadmapa: ciemny domyślnie, jasny przez przełącznik lub system ===== */
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel-2: #1f232c; --border: #2a2e38;
+    --text: #e6e8ec; --muted: #9aa1ad; --accent: #ff4d4d; --accent-soft: rgba(255, 77, 77, .12);
+    --link: #7fb0ff; --code: #11141a; --hint-bg: #1d2a3a; --hint-ink: #b9d4f5;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f7f8fa; --border: #dde1e8;
+      --text: #15171c; --muted: #5b6270; --accent-soft: rgba(255, 77, 77, .1);
+      --link: #1a5fd0; --code: #f1f3f6; --hint-bg: #eaf2fd; --hint-ink: #1c4f8f;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f7f8fa; --border: #dde1e8;
+    --text: #15171c; --muted: #5b6270; --accent-soft: rgba(255, 77, 77, .1);
+    --link: #1a5fd0; --code: #f1f3f6; --hint-bg: #eaf2fd; --hint-ink: #1c4f8f;
+  }
+  * { box-sizing: border-box; }
+  pre, code { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: -apple-system, Segoe UI, Roboto, sans-serif; }
+  a { color: var(--link); }
+
+  .tabbar { display: flex; gap: 4px; padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .tab { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 14px 16px 12px; border-bottom: 2px solid transparent; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 64px; }
+  header.top { padding: 28px 0 16px; }
+  .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .crumbs a { color: var(--muted); }
+  .crumbs a:hover { color: var(--text); }
+  h1 { font-size: 1.4rem; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  p.sub { color: var(--muted); margin: 0; font-size: 0.9rem; }
+
+  /* panel filtrów — jak pasek statystyk na roadmapie */
+  .controls {
+    position: sticky; top: 46px; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    box-shadow: 0 6px 16px -12px #0008;
+  }
+  .controls input, .controls select, .btn {
+    font: inherit; font-size: 0.85rem; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+  }
+  .controls input[type=search] { flex: 1 1 220px; min-width: 0; }
+  .controls input:focus, .controls select:focus { outline: none; border-color: var(--accent); }
+  .btn { cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .count { width: 100%; font-size: 0.8rem; color: var(--muted); padding: 2px 2px 0; }
+  .count b { color: var(--text); }
+
+  /* grupy etapów */
+  .stage { margin: 26px 0 0; }
+  .stage > summary {
+    list-style: none; cursor: pointer; user-select: none;
+    display: flex; align-items: center; gap: 10px; padding: 6px 2px 10px;
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  }
+  .stage > summary::-webkit-details-marker { display: none; }
+  .stage > summary::before {
+    content: ""; width: 7px; height: 7px; flex: none; margin: 0 3px 0 2px;
+    border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg); transition: transform .15s;
+  }
+  .stage[open] > summary::before { transform: rotate(45deg); }
+  .stage > summary:hover { color: var(--text); }
+  .stage-count { margin-left: auto; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+  /* karta */
+  details.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin: 0 0 8px; transition: border-color .15s; }
+  details.card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  details.card[open] { border-color: var(--accent); }
+  .card > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: baseline; gap: 12px; }
+  .card > summary::-webkit-details-marker { display: none; }
+  .card > summary::before { content: "+"; font: 700 17px var(--mono); color: var(--accent); width: 14px; flex: none; }
+  details.card[open] > summary::before { content: "−"; }
+  .term { font-size: 1.02rem; font-weight: 600; flex: 1; }
+  .tag { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+  .content { padding: 0 18px 18px 44px; line-height: 1.6; }
+  .def { margin: 0; }
+  .fe { margin: 12px 0 0; padding: 10px 14px; background: var(--hint-bg); color: var(--hint-ink); border-radius: 8px; font-size: 0.93rem; }
+  .fe b { color: inherit; }
+  .more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.95rem; }
+  .more p { margin: 0 0 10px; }
+  pre { margin: 12px 0 0; padding: 12px 14px; background: var(--code); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; font: 13px/1.5 var(--mono); }
+  code { font-family: var(--mono); font-size: .88em; background: var(--code); border: 1px solid var(--border); padding: 0 5px; border-radius: 4px; }
+  pre code { background: none; border: none; padding: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; background: var(--panel); border: 1px dashed var(--border); border-radius: 10px; margin-top: 24px; }
+
+  @media (max-width: 640px) {
+    .tabbar { padding: 0 8px; }
+    .wrap { padding: 0 16px 48px; }
+    .controls { position: static; }
+    .content { padding-left: 18px; }
+    .card > summary { flex-wrap: wrap; }
+    .tag { width: 100%; padding-left: 26px; }
+  }
+</style>
+</head>
+<body>
+<nav class="tabbar">
+  <a class="tab active" href="/ui/roadmap/">AI Roadmap</a>
+</nav>
+
+<div class="wrap">
+  <header class="top">
+    <div class="crumbs"><a href="/ui/roadmap/">← Mapa</a></div>
+    <h1>🃏 Fiszki</h1>
+    <p class="sub">Najpierw spróbuj sobie przypomnieć definicję, dopiero potem rozwiń kartę.</p>
+  </header>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Szukaj pojęcia…" aria-label="Szukaj">
+    <select id="stage" aria-label="Etap"><option value="">Wszystkie etapy</option></select>
+    <select id="lesson" aria-label="Lekcja"><option value="">Wszystkie lekcje</option></select>
+    <button type="button" class="btn" id="open-all">Rozwiń</button>
+    <button type="button" class="btn" id="close-all">Zwiń</button>
+    <button type="button" class="btn" id="shuffle" aria-pressed="false">🔀 Losowo</button>
+    <a class="btn primary" id="print" href="print.html" target="_blank">🖨️ Drukuj</a>
+    <div class="count" id="count"></div>
+  </div>
+
+  <main id="list"></main>
+</div>
+
+<script src="cards.js"></script>
+<script>
+(function () {
+  // nazwy etapów i lekcji są w cards.js; kolejność STAGES = kolejność na mapie
+  const STAGES = window.STAGES || {}, LESSONS = window.LESSONS || {};
+  const stageNo = (s) => Object.keys(STAGES).indexOf(s);
+  const lessonName = (l) => LESSONS[l] || l;
+  const cards = (window.CARDS || []).map((c, i) => Object.assign({ n: i + 1 }, c));
+  const $ = (id) => document.getElementById(id);
+  let shuffled = false, order = null;
+  // zwinięte etapy — zapamiętane w przeglądarce (wygoda, bez gwarancji)
+  const KEY = "fiszki-ai-collapsed";
+  let collapsed = new Set();
+  try { collapsed = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const saveCollapsed = () => { try { localStorage.setItem(KEY, JSON.stringify([...collapsed])); } catch (e) {} };
+  const plural = (n) => n === 1 ? "fiszka" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "fiszki" : "fiszek";
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  // "more": akapity rozdzielone pustą linią, bloki kodu w ```
+  function rich(s) {
+    if (!s) return "";
+    return String(s).split(/```/).map((part, i) => {
+      if (i % 2) return `<pre><code>${esc(part.replace(/^\w*\n/, "").replace(/\n$/, ""))}</code></pre>`;
+      return part.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+        .map((p) => `<p>${inline(p).replace(/\n/g, "<br>")}</p>`).join("");
+    }).join("");
+  }
+  const stageName = (s) => (s === undefined || s === null || s === "") ? "Bez etapu" : (STAGES[s] || s);
+
+  [...new Set(cards.map((c) => c.stage).filter((s) => s !== undefined))].sort((a, b) => stageNo(a) - stageNo(b))
+    .forEach((s) => $("stage").add(new Option(stageName(s), s)));
+  [...new Set(cards.map((c) => c.lesson).filter(Boolean))].sort()
+    .forEach((l) => $("lesson").add(new Option(lessonName(l), l)));
+  // ?stage=N i ?lesson=NNNN — filtr od razu po wejściu (np. link z kafelka roadmapy); brakujące wartości też są do wyboru
+  const params = new URLSearchParams(location.search);
+  const lessonParam = params.get("lesson");
+  if (lessonParam) {
+    if (![...$("lesson").options].some((o) => o.value === lessonParam)) $("lesson").add(new Option(lessonName(lessonParam), lessonParam));
+    $("lesson").value = lessonParam;
+  }
+  const stageParam = params.get("stage");
+  if (stageParam !== null && stageParam !== "") {
+    if (![...$("stage").options].some((o) => o.value === stageParam)) $("stage").add(new Option(stageName(stageParam), stageParam));
+    $("stage").value = stageParam;
+  }
+
+  function card(c) {
+    return `<details class="card">
+      <summary><span class="term">${esc(c.term)}</span><span class="tag">${c.lesson ? esc(lessonName(c.lesson)) + " · " : ""}#${c.n}</span></summary>
+      <div class="content">
+        <p class="def">${inline(c.def)}</p>
+        ${c.fe ? `<p class="fe"><b>Z frontendu:</b> ${inline(c.fe)}</p>` : ""}
+        ${c.code ? `<pre><code>${esc(c.code)}</code></pre>` : ""}
+        ${c.more ? `<div class="more">${rich(c.more)}</div>` : ""}
+      </div>
+    </details>`;
+  }
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase();
+    const st = $("stage").value;
+    const ls = $("lesson").value;
+    let list = cards.filter((c) =>
+      (st === "" || String(c.stage) === st) &&
+      (ls === "" || c.lesson === ls) &&
+      (!q || [c.term, c.def, c.fe, c.more, c.code].join(" ").toLowerCase().includes(q)));
+
+    let html = "";
+    if (shuffled) {
+      list = list.slice().sort((a, b) => order.get(a.n) - order.get(b.n));
+      html = list.map(card).join("");
+    } else {
+      const groups = new Map();
+      list.forEach((c) => { const k = c.stage ?? ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+      [...groups.keys()].sort((a, b) => (a === "" ? 99 : stageNo(a)) - (b === "" ? 99 : stageNo(b))).forEach((k) => {
+        const items = groups.get(k);
+        const open = q || !collapsed.has(String(k)); // przy wyszukiwaniu pokazuj wszystko
+        html += `<details class="stage" data-stage="${esc(k)}"${open ? " open" : ""}>
+          <summary>${esc(stageName(k))}<span class="stage-count">${items.length} ${plural(items.length)}</span></summary>
+          <div class="stage-body">${items.map(card).join("")}</div>
+        </details>`;
+      });
+    }
+    $("list").innerHTML = html || `<p class="empty">${cards.length ? ((st || ls) && !q ? "Brak fiszek dla wybranego filtra — powstaną w kolejnych lekcjach." : "Nic nie pasuje do wyszukiwania.") : "Brak fiszek — plik cards.js jest pusty lub go nie ma."}</p>`;
+    $("count").innerHTML = `<b>${list.length}</b> z ${cards.length} ${plural(cards.length)}`;
+    // druk z tymi samymi filtrami
+    const pq = new URLSearchParams();
+    if (st) pq.set("stage", st);
+    if (ls) pq.set("lesson", ls);
+    $("print").href = "print.html" + (pq.toString() ? "?" + pq : "");
+    document.querySelectorAll("details.stage").forEach((d) => d.addEventListener("toggle", () => {
+      if ($("q").value.trim()) return;
+      d.open ? collapsed.delete(d.dataset.stage) : collapsed.add(d.dataset.stage);
+      saveCollapsed();
+    }));
+  }
+
+  $("q").addEventListener("input", render);
+  $("stage").addEventListener("change", render);
+  $("lesson").addEventListener("change", render);
+  // „Rozwiń/Zwiń” działa na etapy i karty
+  $("open-all").addEventListener("click", () => document.querySelectorAll("details").forEach((d) => d.open = true));
+  $("close-all").addEventListener("click", () => document.querySelectorAll("details").forEach((d) => d.open = false));
+  $("shuffle").addEventListener("click", (e) => {
+    shuffled = !shuffled;
+    e.currentTarget.classList.toggle("on", shuffled);
+    e.currentTarget.setAttribute("aria-pressed", shuffled);
+    if (shuffled) order = new Map(cards.map((c) => [c.n, Math.random()]));
+    render();
+  });
+  render();
+  // ?open=1 rozwija wszystkie karty
+  if (params.has("open")) document.querySelectorAll("details").forEach((d) => d.open = true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiszki AI: druk</title>
+<style>
+  :root {
+    --ink: #1d1d1f;
+    --muted: #6b6b70;
+    --line: #c9c9ce;
+    --accent: #b0462c;
+    --code-bg: #f3f1ec;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  pre, code { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+  body { margin: 0; background: #e6e4df; color: var(--ink); font-family: var(--sans); }
+
+  /* ---------- toolbar (tylko na ekranie) ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end;
+    padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .toolbar h1 { font: 600 18px var(--serif); margin: 0 12px 0 0; align-self: center; }
+  .toolbar label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .toolbar select, .toolbar input { font: 14px var(--sans); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .toolbar button { font: 600 14px var(--sans); padding: 8px 16px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+  .toolbar .info { font-size: 13px; color: var(--muted); align-self: center; }
+  .hint { max-width: 210mm; margin: 14px auto 0; padding: 0 4px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+
+  /* ---------- strony A4 ---------- */
+  @page { size: A4; margin: 10mm; }
+  .page {
+    width: 190mm; height: 277mm;
+    margin: 14px auto; background: #fff;
+    box-shadow: 0 0 0 10mm #fff, 0 2px 14px 10mm rgba(0,0,0,.08);
+    display: grid; grid-template-columns: 95mm 95mm; grid-template-rows: repeat(4, 69mm);
+    break-after: page; page-break-after: always;
+  }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page + .page { margin-top: calc(14px + 20mm); }
+
+  .card {
+    position: relative; overflow: hidden;
+    border: 0.3mm dashed var(--line);
+    margin: -0.15mm; /* linie cięcia nachodzą na siebie */
+    padding: 5mm 6mm;
+    display: flex; flex-direction: column;
+  }
+  .card .meta { display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); letter-spacing: .03em; text-transform: uppercase; }
+  .card .num { font-family: var(--mono); text-transform: none; }
+
+  .front .term {
+    flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+    font: 600 20pt/1.2 var(--serif); padding: 0 2mm; overflow-wrap: normal;
+  }
+  .front .stage-bar { height: 1.2mm; background: var(--accent); width: 18mm; margin: 0 auto; border-radius: 1mm; opacity: .8; }
+
+  .back .body { flex: 1; overflow: hidden; margin-top: 2mm; font-size: 9.5pt; line-height: 1.35; }
+  .back .term-small { font: 600 10pt var(--serif); color: var(--accent); }
+  .back .def { margin: 1.2mm 0 0; }
+  .back .fe { margin: 1.6mm 0 0; color: var(--muted); font-size: .92em; }
+  .back .fe b { color: var(--ink); font-weight: 600; }
+  .back pre {
+    margin: 1.8mm 0 0; padding: 1.6mm 2.2mm; background: var(--code-bg); border-radius: 1.2mm;
+    font: .82em/1.3 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  code { font-family: var(--mono); font-size: .9em; background: var(--code-bg); padding: 0 .6mm; border-radius: .6mm; }
+
+  /* tryb składany: przód | tył obok siebie, zgięcie pośrodku */
+  .page.fold .card.front { border-right: 0.3mm dotted var(--accent); }
+  .page.fold .card.back  { border-left: 0; }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar, .hint { display: none !important; }
+    .page { margin: 0; box-shadow: none; }
+    .page + .page { margin-top: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>Fiszki — druk</h1>
+  <label>Etap
+    <select id="f-stage"><option value="">Wszystkie</option></select>
+  </label>
+  <label>Lekcja
+    <select id="f-lesson"><option value="">Wszystkie</option></select>
+  </label>
+  <label>Dodane od
+    <input type="date" id="f-since">
+  </label>
+  <label>Układ
+    <select id="f-layout">
+      <option value="duplex">Dwustronny (8 / kartkę)</option>
+      <option value="fold">Składany (4 / kartkę)</option>
+    </select>
+  </label>
+  <button id="btn-print" type="button">Drukuj</button>
+  <span class="info" id="info"></span>
+</div>
+
+<p class="hint" id="hint"></p>
+<main id="pages"></main>
+
+<script src="cards.js"></script>
+<script>
+(function () {
+  // nazwy etapów i lekcji są w cards.js; kolejność STAGES = kolejność na mapie
+  const STAGES = window.STAGES || {}, LESSONS = window.LESSONS || {};
+  const stageNo = (s) => Object.keys(STAGES).indexOf(s);
+  const lessonName = (l) => LESSONS[l] || l;
+  const cards = (window.CARDS || []).map((c, i) => Object.assign({ n: i + 1 }, c));
+  const $ = (id) => document.getElementById(id);
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const stageName = (s) => (s === undefined || s === null || s === "") ? "" : (STAGES[s] || s);
+
+  // filtry
+  const stages = [...new Set(cards.map((c) => c.stage).filter((s) => s !== undefined))].sort((a, b) => stageNo(a) - stageNo(b));
+  stages.forEach((s) => $("f-stage").add(new Option(stageName(s), s)));
+  const lessons = [...new Set(cards.map((c) => c.lesson).filter(Boolean))].sort();
+  lessons.forEach((l) => $("f-lesson").add(new Option(lessonName(l), l)));
+
+  // zapamiętaj ostatnie ustawienia (wygoda, bez gwarancji)
+  const KEY = "fiszki-ai-print";
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    for (const k of ["stage", "lesson", "since", "layout"]) if (saved[k] !== undefined) $("f-" + k).value = saved[k];
+  } catch (e) {}
+  // parametry w adresie mają pierwszeństwo, np. print.html?since=2026-10-20&layout=fold
+  const params = new URLSearchParams(location.search);
+  for (const k of ["stage", "lesson", "since", "layout"]) if (params.has(k)) $("f-" + k).value = params.get(k);
+
+  function front(c) {
+    return `<div class="card front">
+      <div class="meta"><span>${esc(stageName(c.stage))}</span><span class="num">#${c.n}</span></div>
+      <div class="term">${esc(c.term)}</div>
+      <div class="stage-bar"></div>
+    </div>`;
+  }
+  function back(c, fold) {
+    return `<div class="card back">
+      <div class="meta"><span>${c.lesson ? esc(lessonName(c.lesson)) : ""}</span><span class="num">#${c.n}</span></div>
+      <div class="body">
+        <div class="term-small">${esc(c.term)}</div>
+        <p class="def">${inline(c.def)}</p>
+        ${c.fe ? `<p class="fe"><b>Z frontendu:</b> ${inline(c.fe)}</p>` : ""}
+        ${c.code ? `<pre>${esc(c.code)}</pre>` : ""}
+      </div>
+    </div>`;
+  }
+  const blank = '<div class="card"></div>';
+
+  function render() {
+    const f = { stage: $("f-stage").value, lesson: $("f-lesson").value, since: $("f-since").value, layout: $("f-layout").value };
+    try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {}
+
+    const list = cards.filter((c) =>
+      (f.stage === "" || String(c.stage) === f.stage) &&
+      (f.lesson === "" || c.lesson === f.lesson) &&
+      (f.since === "" || (c.added || "") >= f.since));
+
+    const out = [];
+    if (f.layout === "fold") {
+      for (let i = 0; i < list.length; i += 4) {
+        const chunk = list.slice(i, i + 4);
+        let html = "";
+        for (let r = 0; r < 4; r++) html += chunk[r] ? front(chunk[r]) + back(chunk[r], true) : blank + blank;
+        out.push(`<section class="page fold">${html}</section>`);
+      }
+      $("hint").textContent = "Układ składany: drukuj jednostronnie. Tnij po liniach przerywanych, zginaj każdą parę po kropkowanej linii pośrodku — przód i tył będą po dwóch stronach.";
+    } else {
+      for (let i = 0; i < list.length; i += 8) {
+        const chunk = list.slice(i, i + 8);
+        let fronts = "", backs = "";
+        for (let k = 0; k < 8; k++) fronts += chunk[k] ? front(chunk[k]) : blank;
+        // tył: w każdym wierszu kolumny zamienione, żeby po odwróceniu kartki po dłuższej krawędzi tył trafił pod swój przód
+        for (let r = 0; r < 4; r++) {
+          const L = chunk[r * 2], R = chunk[r * 2 + 1];
+          backs += (R ? back(R) : blank) + (L ? back(L) : blank);
+        }
+        out.push(`<section class="page">${fronts}</section>`, `<section class="page">${backs}</section>`);
+      }
+      $("hint").textContent = "Układ dwustronny: w oknie drukowania wybierz „Drukuj dwustronnie — odwracanie wzdłuż dłuższej krawędzi” i skalę 100%. Strony nieparzyste to przody, parzyste to tyły.";
+    }
+
+    $("pages").innerHTML = out.length ? out.join("") : `<p class="empty">${cards.length ? "Brak fiszek dla wybranych filtrów." : "Brak fiszek — plik cards.js jest pusty lub go nie ma."}</p>`;
+    const sheets = f.layout === "fold" ? Math.ceil(list.length / 4) : Math.ceil(list.length / 8);
+    $("info").textContent = `${list.length} fiszek · ${sheets} ${sheets === 1 ? "kartka" : "kartek"} A4`;
+    fit();
+  }
+
+  // zmniejsz czcionkę na tylnej stronie, jeśli tekst się nie mieści
+  function fit() {
+    document.querySelectorAll(".back .body").forEach((b) => {
+      let size = 9.5;
+      b.style.fontSize = size + "pt";
+      while (b.scrollHeight > b.clientHeight + 1 && size > 6.5) { size -= 0.25; b.style.fontSize = size + "pt"; }
+    });
+    document.querySelectorAll(".front .term").forEach((t) => {
+      let size = 20;
+      t.style.fontSize = size + "pt";
+      t.style.overflowWrap = "normal";
+      while ((t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) && size > 11) { size -= 1; t.style.fontSize = size + "pt"; }
+      if (t.scrollWidth > t.clientWidth + 1) t.style.overflowWrap = "anywhere";
+    });
+  }
+
+  ["f-stage", "f-lesson", "f-since", "f-layout"].forEach((id) => $(id).addEventListener("change", render));
+  $("btn-print").addEventListener("click", () => window.print());
+  render();
+})();
+</script>
+</body>
+</html>

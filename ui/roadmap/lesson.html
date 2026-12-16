@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekcja · AI Roadmap</title>
+<!-- lesson.html?f=<id tematu>: pokazuje learning/lessons/<id>.md. Opis formatu: README.md -->
+<script src="/ui/theme.js"></script>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<nav class="tabbar">
+  <a class="tab active" href="/ui/roadmap/">AI Roadmap</a>
+</nav>
+<main class="wrap">
+  <p class="crumbs"><a href="./">← Mapa</a></p>
+  <header id="head"></header>
+  <article id="out">Ładowanie…</article>
+  <nav class="pager" id="pager" aria-label="Sąsiednie lekcje"></nav>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
+<script type="module">
+const $ = (i) => document.getElementById(i), API = '/api/roadmap/ai/progress'
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const json = (u, h) => fetch(u, { cache: 'no-cache', headers: h }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+const fail = (t) => { $('out').innerHTML = `<p>${esc(t)}</p><p><a href="./">Wróć do mapy</a></p>` }
+
+const id = new URLSearchParams(location.search).get('f') || ''
+const [R, dir, saved] = await Promise.all([json('data.json'), json('learning/lessons/', { Accept: 'application/json' }), json(API)])
+const topics = (R?.stages || []).flatMap((s) => s.topics.map((t) => ({ t, s })))
+const me = topics.find((x) => x.t.id === id)
+const ready = new Set((dir || []).map((x) => x.name.replace(/\.md$/, '')))
+
+async function start() {
+  if (!me) return fail('Nie ma takiego tematu na mapie.')
+  const r = await fetch(`learning/lessons/${id}.md`, { cache: 'no-cache' }).catch(() => null)
+  if (!r?.ok) return fail(`Lekcja „${me.t.label}” jeszcze nie powstała.`)
+  if (!window.marked) return fail('Nie wczytała się biblioteka do wyświetlania lekcji. Sprawdź połączenie z internetem i odśwież stronę.')
+  const raw = (await r.text()).replace(/\r\n/g, '\n')
+  const m = raw.match(/^---\n([\s\S]*?)\n---\n/)
+  const front = Object.fromEntries((m?.[1] || '').split('\n').map((l) => l.split(/:\s*(.*)/).slice(0, 2)))
+  head(front)
+  // ```python Tytuł -> zwinięty blok z tytułem; ```text (wynik programu) zostaje widoczny
+  marked.use({ renderer: { code({ text, lang }) {
+    const [kind, ...title] = (lang || 'text').split(' ')
+    if (kind === 'flow') return flow(text, title.join(' '))
+    if (kind === 'quiz' || kind === 'picker') return `<div class="widget" data-kind="${kind}" data-title="${esc(title.join(' '))}" data-json="${esc(text)}"></div>`
+    const pre = `<pre tabindex="0"><code>${esc(text)}</code></pre>`
+    return kind === 'text' ? pre : `<details class="code"><summary><span class="lang">${esc(kind)}</span> ${esc(title.join(' ') || 'Pokaż kod')}</summary>${pre}</details>`
+  } } })
+  $('out').innerHTML = marked.parse(raw.slice(m?.[0].length || 0))
+  split($('out'), 'H2', 'card')
+  decorate()
+  const ready2 = [...$('out').querySelectorAll('.widget[data-json]')]
+  if (ready2.length) {
+    const lib = await import('./widgets/_lib.js')
+    for (const w of ready2) {
+      const d = JSON.parse(w.dataset.json), title = w.dataset.title
+      if (w.dataset.kind === 'quiz') lib.quiz(w, { title, ...d })
+      else lib.picker(w, { title, items: d.map(([name, html]) => ({ name, html })) })
+    }
+  }
+  if (front.widget === 'true') {
+    try { (await import(`./widgets/${id}.js`)).default($('out')) } catch (e) { console.error(e); $('out').querySelectorAll('.widget').forEach((w) => { w.textContent = 'Nie udało się wczytać tego elementu. Odśwież stronę.' }) }
+  }
+  const near = topics.filter((x) => ready.has(x.t.id)), i = near.indexOf(me)
+  const link = (x, c, l) => x ? `<a class="${c}" href="lesson.html?f=${x.t.id}"><small>${l}</small>${esc(x.t.label)}</a>` : '<span></span>'
+  $('pager').innerHTML = link(near[i - 1], 'prev', '← Poprzednia gotowa') + link(near[i + 1], 'next', 'Następna gotowa →')
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+}
+
+function head(front) {
+  const { t, s } = me
+  let no = 0, name = ''
+  for (const x of R.stages) { const n = x.icon ? `${x.icon} ${x.label}` : `Etap ${no++}: ${x.label}`; if (x === s) name = n }
+  document.title = `${t.label} · AI Roadmap`
+  $('head').innerHTML = `<p class="where">${esc(name)}${front.minutes ? ` · ok. ${esc(front.minutes)} min` : ''}${t.core ? ' · <i class="core" aria-hidden="true"></i>zrób przed pierwszym CV' : ''}</p><h1>${esc(t.label)}</h1>
+    <div class="chips"><a class="chip" href="learning/flashcards/preview.html?lesson=${id}">🃏 Fiszki</a><a class="chip" href="learning/flashcards/print.html?lesson=${id}">🖨️ Druk fiszek</a><a class="chip" href="./#${id}">🗺️ Na mapie</a></div>
+    <div class="status" role="group" aria-label="Status lekcji"><button class="btn" data-s="learning" type="button">Uczę się</button><button class="btn" data-s="done" type="button">Zrobione</button><button class="btn" id="code-all" type="button" aria-pressed="false">Rozwiń cały kod</button><span id="msg" role="status"></span></div>`
+  let st = saved?.nodes?.[id]?.status || ''
+  const paint = () => $('head').querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === st)))
+  $('head').querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', async () => {
+    const next = st === b.dataset.s ? '' : b.dataset.s
+    const ok = await fetch(`${API}/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next || 'pending', label: t.label }) }).then((r) => r.ok).catch(() => false)
+    if (ok) st = next
+    $('msg').textContent = ok ? '' : 'Nie zapisano: brak połączenia z API postępu.'
+    paint()
+  }))
+  paint()
+}
+
+// ```flow Podpis -> schemat: jeden wiersz to jedno pudełko "kolor Tytuł | opis", pusta linia zaczyna nowy rząd
+function flow(text, caption) {
+  const JOIN = { '+': '+', ',': '', '<': '←' }
+  const row = (r) => r.trim().split('\n').map((l, i) => {
+    const m = l.match(/^([+,<])?\s*(\w+)\s+([^|]*)(?:\|\s*(.*))?$/)
+    return (i ? `<i aria-hidden="true">${JOIN[m[1]] ?? '→'}</i>` : '') + `<div class="cell ${m[2]}"><b>${esc(m[3].trim())}</b>${esc(m[4] || '')}</div>`
+  }).join('')
+  return `<figure><div class="flow">${text.trim().split(/\n\s*\n/).map((r) => `<div class="row">${row(r)}</div>`).join('')}</div>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`
+}
+
+// każdy nagłówek z treścią trafia do osobnej karty; karty układają się w dwie kolumny
+function split(box, tag, cls) {
+  let cur = null
+  for (const n of [...box.childNodes]) {
+    if (n.nodeName === tag) { cur = document.createElement('section'); cur.className = cls; box.insertBefore(cur, n) }
+    if (cur) cur.append(n)
+  }
+}
+
+function decorate() {
+  // sekcje GearLoot zajmują całą szerokość, a w środku mają własne dwie kolumny
+  $('out').querySelectorAll('.gl, .fw').forEach((b) => { split(b, 'H3', 'part'); b.parentElement.classList.add('wide') })
+  const codes = [...$('out').querySelectorAll('details.code')], all = $('code-all')
+  all.hidden = !codes.length
+  all.onclick = () => { const on = all.getAttribute('aria-pressed') !== 'true'; codes.forEach((d) => { d.open = on }); all.setAttribute('aria-pressed', String(on)); all.textContent = on ? 'Zwiń cały kod' : 'Rozwiń cały kod' }
+  const out = $('out')
+  out.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
+  out.querySelectorAll('table').forEach((t) => { const d = document.createElement('div'); d.className = 'scroll'; d.tabIndex = 0; t.replaceWith(d); d.append(t) })
+  out.querySelectorAll('h2').forEach((h) => { h.id = h.textContent.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') })
+  // <div data-yt="ID" data-title="" data-author="" data-min="" data-watch="">: karta filmu, bez ładowania odtwarzacza
+  out.querySelectorAll('[data-yt]').forEach((d) => {
+    const { yt, title, author, min, watch } = d.dataset
+    d.className = 'yt'
+    d.innerHTML = `<a href="https://www.youtube.com/watch?v=${esc(yt)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(yt)}/mqdefault.jpg" alt="" width="200" height="113" loading="lazy"><span><b>${esc(title)}</b><small>${esc(author)} · ${esc(min)} min · po angielsku</small></span></a><p>${esc(watch)}</p>`
+  })
+}
+start()
+</script>
+</body>
+</html>

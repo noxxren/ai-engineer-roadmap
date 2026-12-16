@@ -1,0 +1,12 @@
+__pycache__/
+*.tmp
+.venv/
+.env
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+# publiczna kopia, osobne repo: node tools/publikuj.mjs
+publiczne/
+# postęp każdy ma własny
+learning/progress.json
