@@ -43,6 +43,7 @@
   .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .map-title { text-align: center; font-size: 1.5rem; font-weight: 700; margin: 0 0 34px; position: relative; }
   .map-title span { background: var(--panel); padding: 4px 10px; }
+  .hub .h { font-weight: 400; font-size: .88rem; white-space: nowrap; }
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); column-gap: 74px; align-items: center; position: relative; margin-bottom: 34px; }
   .col { display: grid; gap: 6px; }
   .n { position: relative; width: 100%; min-height: 46px; border: 2.5px solid var(--frame); border-radius: 5px; padding: 8px 12px; background: var(--sub); color: var(--ink); text-align: center; font-size: .95rem; line-height: 1.25; cursor: pointer; }
@@ -171,7 +172,7 @@ R.stages.forEach((s) => {
     items.set(t.id, { kind: 'topic', label: t.label, t, s, name }); order.push(t.id)
     ;(k < half ? L : Rr).append(tile(t.id, 'topic' + (s.later ? ' later' : '') + (t.have ? ' has' : '') + (t.gearloot ? ' gl' : '') + (t.core ? ' core-t' : '') + (lessons.has(t.id) ? ' les' : ''), (t.gearloot ? mask(t.gearloot.status) : '') + (t.core ? '<i class="core" aria-hidden="true"></i>' : '') + esc(t.label)))
   })
-  row.append(L, tile(s.id, 'hub' + (s.icon ? ' work' : ''), (s.icon ? s.icon + ' ' : i + '. ') + esc(s.label) + '<small>' + esc(s.sub) + '</small>'), Rr); map.append(row)
+  row.append(L, tile(s.id, 'hub' + (s.icon ? ' work' : ''), (s.icon ? s.icon + ' ' : i + '. ') + esc(s.label) + (s.hours ? ' <span class="h">(' + esc(s.hours) + ' h)</span>' : '') + '<small>' + esc(s.sub) + '</small>'), Rr); map.append(row)
   const sp = div('spine')
   if (s.project) { items.set(s.project.id, { kind: 'project', label: s.project.label, p: s.project }); sp.append(tile(s.project.id, 'proj', esc(s.project.label))) }
   if (s.milestone) { const m = s.milestone; items.set(m.id, { kind: 'mile', label: m.title + ': ' + m.sub, m }); sp.append(tile(m.id, 'mile', esc(m.title + ': ' + m.sub))) }
@@ -226,7 +227,7 @@ function open(id) {
   if (it.kind === 'topic') {
     const t = it.t
     h = `<p class="where">${esc(it.name)} · ${t.core ? '<i class="core" aria-hidden="true"></i>zrób przed pierwszym CV' : 'doczytaj w trakcie rekrutacji'}</p><p>${md(t.why)}</p>` + (lessons.has(t.id) ? `<a class="go" href="lesson.html?f=${t.id}">Otwórz lekcję</a>` : '<p class="where">Lekcja jeszcze nie powstała.</p>') + (t.have ? `<div class="box"><b>Co już masz:</b> ${md(t.have)}</div>` : '') + (t.gearloot ? `<div class="box glbox" style="margin-top:12px"><h3>${mask(t.gearloot.status)}${t.gearloot.status === 'jest' ? 'Już działa w GearLoot' : 'Do wdrożenia w GearLoot'}</h3><p><b>Co:</b> ${md(t.gearloot.co)}</p><p><b>Dlaczego:</b> ${md(t.gearloot.czemu)}</p></div>` : '') + `<h3>Czego się nauczyć</h3>${ul(t.learn)}<h3>Gotowe, gdy</h3><div class="box">${md(t.done)}</div><h3>Źródła</h3><ul>${t.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>`
-  } else if (it.kind === 'stage') h = `<p class="where">${esc(it.s.sub)}</p><p>${md(it.s.why)}</p><h3>Tematy</h3>${ul(it.s.topics.map((t) => t.label))}`
+  } else if (it.kind === 'stage') h = `<p class="where">${esc(it.s.sub)}${it.s.hours ? ` · orientacyjnie ${esc(it.s.hours)} godzin${it.s.project ? ' razem z projektem' : ''}` : ''}</p><p>${md(it.s.why)}</p><h3>Tematy</h3>${ul(it.s.topics.map((t) => t.label))}`
   else if (it.kind === 'project') h = `<p>${md(it.p.text)}</p><h3>Gotowe, gdy</h3>${ul(it.p.done)}`
   else if (it.kind === 'mile') h = `<p>Próbna rozmowa z AI w roli rekrutera. Odpowiadasz z pamięci, jedno pytanie naraz. Zaliczenie: średnia co najmniej 7/10 i żaden temat poniżej 5,5.</p><h3>Przykładowe pytania</h3>${ul(it.m.ask)}`
   else h = `<p>${md(it.g.text)}</p><h3>Zanim wyślesz</h3>${ul(it.g.need)}`

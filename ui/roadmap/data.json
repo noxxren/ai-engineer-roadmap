@@ -4,6 +4,7 @@
     {
       "id": "s0",
       "label": "Python",
+      "hours": "16–25",
       "sub": "Dla kogoś, kto zna JS i TS",
       "why": "W ogłoszeniach na AI Engineera Python pojawia się niemal zawsze. Nie uczysz się programowania od zera, tylko drugiego języka.",
       "topics": [
@@ -146,6 +147,7 @@
     {
       "id": "s1",
       "label": "Backend i dane",
+      "hours": "20–30",
       "sub": "Żeby ocenić kod, który pisze agent",
       "why": "Kod backendu często pisze dziś agent. Musisz rozumieć, co powstało i co może się zepsuć.",
       "topics": [
@@ -304,6 +306,7 @@
     {
       "id": "s2",
       "label": "Praca z API modeli",
+      "hours": "30–40",
       "sub": "Sedno codziennej pracy",
       "why": "Wywołanie modelu to podstawa każdej aplikacji z AI. Celem jest zbudować moderatora ofert w kodzie, bez n8n.",
       "topics": [
@@ -514,6 +517,7 @@
     {
       "id": "s3",
       "label": "Ewaluacja i bezpieczeństwo",
+      "hours": "40–60",
       "sub": "Skąd wiesz, że to działa",
       "why": "Działające demo umie zrobić wielu. Liczby pokazujące, jak często system się myli, odróżniają inżyniera od użytkownika.",
       "topics": [
@@ -688,6 +692,7 @@
     {
       "id": "s4",
       "label": "RAG",
+      "hours": "45–65",
       "sub": "Odpowiedzi na podstawie Twoich danych",
       "why": "RAG, embeddingi i bazy wektorowe regularnie wracają w ogłoszeniach.",
       "topics": [
@@ -855,6 +860,7 @@
     {
       "id": "s5",
       "label": "Agenci",
+      "hours": "40–60",
       "sub": "Od własnej pętli do LangGraph",
       "why": "Zbuduj agenta od zera, żeby opowiadać o mechanizmie, a nie o narzędziu.",
       "topics": [
@@ -1038,6 +1044,7 @@
       "id": "sd",
       "icon": "📐",
       "label": "Projektowanie systemów AI",
+      "hours": "15–25",
       "sub": "Trening przed rozmową",
       "why": "„Zaprojektuj asystenta dla…” to zadanie, w którym łączysz wszystkie wcześniejsze etapy. Nikt nie czeka na jeden właściwy schemat. Liczy się kolejność myślenia: pytania, liczby, prosty projekt, awarie i pomiar.",
       "topics": [
@@ -1196,6 +1203,7 @@
     {
       "id": "s6",
       "label": "Produkcja",
+      "hours": "24–35",
       "sub": "W trakcie rekrutacji",
       "later": true,
       "why": "Tych tematów nie musisz skończyć przed wysłaniem CV. Dokładaj je według ofert, na które odpowiadasz.",
